@@ -7,7 +7,8 @@
 //!
 //! The custom columns aren't in the regulation (it stays stock): the tables' only readers, their lookups
 //! `int lookup(color_type, row)` (0x1415cdd90 ThrustersSfxIdParam_PC, 0x1415ce050 GeneratorTypeSfxIdRplace_PC; the
-//! row itself for a missing row or column), are hooked and answer custom types from effect_table.rs.
+//! row itself for a missing row or column), are hooked and answer custom types from effect_table.rs; rows it doesn't
+//! have (added by other mods) get what the custom type's stock type gives.
 //!
 //! Bullets spawn their effects by plain ID, so the bullet effect spawn 0x140698380 is hooked too: the player's
 //! bullets' effects with custom columns go through the table with the player's column. So do the muzzle flashes of the
@@ -81,21 +82,25 @@ fn players_column(stock: i32) -> i32 {
     }
 }
 
-/// A custom type's effect for a row: its column in `table`, if the row has one.
-fn custom_column(table: &[(i32, [i32; CUSTOM_TYPES])], color_type: i32, row: i32) -> Option<i32> {
-    let column = usize::try_from(color_type - FIRST_CUSTOM_TYPE).ok()?;
-    let (_, columns) = table.get(table.binary_search_by_key(&row, |&(r, _)| r).ok()?)?;
-    columns.get(column).copied().filter(|&sfx| sfx >= 0)
+/// A custom type's effect for a row: its column in `table`, else (a row another mod added) what its stock type gives.
+fn lookup(table: &[(i32, [i32; CUSTOM_TYPES])], game_lookup: &AtomicUsize, color_type: i32, row: i32) -> i32 {
+    let game_lookup = unsafe { orig::<LookupFn>(game_lookup) };
+    let Some(column) = usize::try_from(color_type - FIRST_CUSTOM_TYPE).ok().filter(|&c| c < CUSTOM_TYPES) else {
+        return unsafe { game_lookup(color_type, row) };
+    };
+    let custom = table.binary_search_by_key(&row, |&(r, _)| r).ok().map(|i| table[i].1[column]);
+    match custom {
+        Some(sfx) if sfx >= 0 => sfx,
+        _ => unsafe { game_lookup(CUSTOM_TYPES_STOCK[column], row) },
+    }
 }
 
 unsafe extern "system" fn thruster_lookup_impl(color_type: i32, row: i32) -> i32 {
-    custom_column(&THRUSTER_COLUMNS, color_type, row)
-        .unwrap_or_else(|| unsafe { orig::<LookupFn>(&ORIG_THRUSTER_LOOKUP)(color_type, row) })
+    lookup(&THRUSTER_COLUMNS, &ORIG_THRUSTER_LOOKUP, color_type, row)
 }
 
 unsafe extern "system" fn replace_lookup_impl(color_type: i32, row: i32) -> i32 {
-    custom_column(&REPLACE_COLUMNS, color_type, row)
-        .unwrap_or_else(|| unsafe { orig::<LookupFn>(&ORIG_REPLACE_LOOKUP)(color_type, row) })
+    lookup(&REPLACE_COLUMNS, &ORIG_REPLACE_LOOKUP, color_type, row)
 }
 
 fn has_custom_columns(sfx: i32) -> bool {

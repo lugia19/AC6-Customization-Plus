@@ -32,7 +32,9 @@ No stock weapon effect has a row, so they all play as is.
 
 Columns 3-6, one per flame type: 3 combustion, 4 current, 5 Coral, 6 ALLMIND. They aren't in the regulation, which
 stays stock (other mods ship their own): the build writes them to `dll/src/effect_table.rs`, and hooks on both
-lookups answer types 3-6 from it, leaving the rest to the game.
+lookups answer types 3-6 from it, leaving the rest to the game. A row the file doesn't have (another mod's new
+booster or expansion row) gets what the custom type's stock type gives (ALLMIND: current's), so it plays as in that
+mod, without our colors.
 
 - **Thruster table:** each flame row gets that type's tinted flame (a bundle; the exhaust fumes, row 410031, stay
   stock).
