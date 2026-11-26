@@ -238,7 +238,8 @@ function weighFade(fxr, accent, by) {
 // flares get the tint on their own colors. Distortion stays as it is: tinting it darkens the background into dark shapes.
 // `remove`: additive particles subtract from the background instead, without bloom. Everything the add copy already
 // draws is hidden: alpha-blended particles (subtracting them would darken their whole quad), lights, lens flares and
-// distortion.
+// distortion. Model particles also get unk_sdt_f2_29 0, a camera distance: within it, a Subtract model draws solid
+// black or inverted.
 const luminance = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 // The colors a particle multiplies together (its appearance's color1-3 and its modifier's color), at age 0.
@@ -297,6 +298,7 @@ function recolor(fxr, remove, color) {
     } else if (additive) {
       appearance.blendMode = BlendMode.Subtract
       if ('bloom' in appearance.$data.props) appearance.bloom = false
+      if (appearance.type === ActionType.Model) appearance.unk_sdt_f2_29 = 0
       addTint(target, key, extRemove, 0)
     } else {
       target[key] = [1, 1, 1, 0]

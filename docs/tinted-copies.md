@@ -15,7 +15,9 @@ once per color change.
   - add: the flame with the color added (lights and lens flares too); alpha-blended particles (smoke) get the plain
     color, which they can show as is;
   - remove: the additive particles again, subtracting what the color lacks from the background, so dark colors
-    darken it (additive flames can't get darker than what's behind them). Nothing for bright colors.
+    darken it (additive flames can't get darker than what's behind them). Nothing for bright colors. Model particles
+    also get `unk_sdt_f2_29` 0: with the camera within that distance (the stun baton's cone: 20), a Subtract model
+    draws solid black or inverted.
 - **Expansions** (the expansion color): the same pair, greyed by luminance so white is about as bright as stock.
 - **Melee weapons** (the weapon's color): the same pair.
 
