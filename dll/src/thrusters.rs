@@ -1,5 +1,6 @@
 //! The THRUSTERS row (rows.rs): the thruster color and the accent color (the ALLMIND type's flames), served to the
-//! tinted copies (ext_values.rs: 900001, 900012), and the flame type (columns.rs). White until the player picks a color.
+//! tinted copies (ext_values.rs: 900001, 900012), and the flame type (columns.rs). Until the player picks colors: white
+//! flames, ALLMIND's mint accent.
 
 use crate::ext_values::{self, Block, Channels};
 use crate::rows::{self, ROW_THRUSTER};

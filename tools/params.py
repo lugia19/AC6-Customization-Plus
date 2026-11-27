@@ -43,9 +43,6 @@ class Param:
             self.fields[name] = (offset, typ)
             offset += size * (int(count) if count else 1)
         row_size = offset
-
-        # The row table: row_count entries of 0x18 bytes from 0x40, each an s32 row ID, 4 bytes of padding and the u64
-        # offset of the row's data.
         self.read_rows()
 
         # AC6 paramdefs can be stale: a def whose size doesn't match the rows would put fields at wrong offsets.

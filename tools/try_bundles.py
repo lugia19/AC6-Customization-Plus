@@ -25,7 +25,8 @@ def main():
     bundles = os.path.join(WORK, "bundles")
     shutil.rmtree(bundles, ignore_errors=True)
     os.makedirs(bundles)
-    subprocess.run(["node", "build_fxrs.mjs", effect_dir, os.path.join(WORK, "id_map.json"),
+    own_effect_dir = os.path.join(WORK, "sfxbnd_customizationplus-ffxbnd-dcx-wffxbnd", "effect")
+    subprocess.run(["node", "build_fxrs.mjs", effect_dir, own_effect_dir, os.path.join(WORK, "id_map.json"),
                     os.path.join(WORK, "fxr_input.json"),
                     os.path.join(WORK, "sfxbnd_m30-ffxbnd-dcx-wffxbnd", "effect"), bundles],
                    cwd=os.path.join(ROOT, "fxr"), check=True, shell=os.name == "nt")
