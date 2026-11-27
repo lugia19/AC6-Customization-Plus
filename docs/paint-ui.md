@@ -1,7 +1,8 @@
 # Paint UI
 
 How the extra rows, their panels and the preview highlight are added to the Paint screen, and how DEVICE gets its
-brightness back (`dll/src/rows.rs`, `panel.rs`, `ui.rs`, the highlight in `weapons.rs`; the movie: `tools/build_gfx.py`).
+brightness back (`dll/src/paint/rows.rs`, `panel.rs`, `ui.rs`, the highlight in `weapons/mod.rs`; the movie:
+`tools/build_gfx.py`).
 Where the rows keep their values: [storage.md](storage.md).
 
 ## The game's Paint list
@@ -125,7 +126,7 @@ The AC preview flashes the parts the cursor's row edits.
 - **The draw** (`0x1413b1c30`) paints the model from the paint data, then asks the highlight object for an overlay
   (`0x1413aca90`: per slot the menu's orange at a pulsing alpha if highlighted, else nothing) and applies it to the
   listed sections' models. The overlay is local to the draw: the paint data is never touched.
-- **WEAPON VFX** (`weapons.rs`): our kinds get no slots, so nothing would flash. A hook on `0x14102c4c0` (an entry
+- **WEAPON VFX** (`weapons/mod.rs`): our kinds get no slots, so nothing would flash. A hook on `0x14102c4c0` (an entry
   stub keeps the return address) acts only on the `0x140f4e86e` call: on WEAPON VFX it passes the weapons' units
   instead, all six slots, from static arrays: on the row both (sections 8 L-arm unit, 13 L-back unit), in the panel
   the hovered entry's. Where the cursor is comes from the panel state the setup hook keeps (`panel::cursor`): the

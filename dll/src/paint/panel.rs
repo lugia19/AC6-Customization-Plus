@@ -18,8 +18,9 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::game::{self, game_fn, leak_utf16, utf16};
-use crate::ui::{self, Closure, Description, Function, FunctionTable, Handle, Label, with_clip};
-use crate::{Hook, log, orig, rows};
+use crate::paint::rows;
+use crate::paint::ui::{self, Closure, Description, Function, FunctionTable, Handle, Label, with_clip};
+use crate::{Hook, log, orig};
 
 pub(crate) const DEVICE_SLOT: u8 = 5;
 static BRIGHTNESS: [u16; 11] = utf16(b"Brightness\0");

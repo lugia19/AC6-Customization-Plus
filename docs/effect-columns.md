@@ -1,7 +1,7 @@
 # Effect columns
 
-How the player's AC, and only it, plays other effects than the game's (`dll/src/columns.rs`, `build.py`). What those
-effects are: [tinted-copies.md](tinted-copies.md).
+How the player's AC, and only it, plays other effects than the game's (`dll/src/effects/columns.rs`, `build.py`).
+What those effects are: [tinted-copies.md](tinted-copies.md).
 
 ## The game's tables
 
@@ -31,7 +31,7 @@ No stock weapon effect has a row, so they all play as is.
 ## The player's columns
 
 Columns 3-6, one per flame type: 3 combustion, 4 current, 5 Coral, 6 ALLMIND. They aren't in the regulation, which
-stays stock (other mods ship their own): the build writes them to `dll/src/effect_table.rs`, and hooks on both
+stays stock (other mods ship their own): the build writes them to `dll/src/effects/effect_table.rs`, and hooks on both
 lookups answer types 3-6 from it, leaving the rest to the game. A row the file doesn't have (another mod's new
 booster or expansion row) gets what the custom type's stock type gives (ALLMIND: current's), so it plays as in that
 mod, without our colors.
@@ -94,9 +94,9 @@ included. All of them are picked by one function, `0x140b9f390(out, material, ty
 concept2, mod100)` (an FD4 vector of `{i32 id; u8 follow}`), called only under the hit dispatchers `0x140995870(dmg)` /
 `0x140995780(list, dmg)` (on the damage manager's thread or its job workers) for weapon hits.
 
-`dll/src/hits.rs` hooks the three: a dispatcher keeps the hit's weapon in a thread-local when the player made it, and
-the list builder then swaps each effect that weapon has a copy of for the copy's bundle (stock + model × 100,000 +
-60,000; the pair at + 0 / + 30,000).
+`dll/src/weapons/hits.rs` hooks the three: a dispatcher keeps the hit's weapon in a thread-local when the player made
+it, and the list builder then swaps each effect that weapon has a copy of for the copy's bundle (stock + model ×
+100,000 + 60,000; the pair at + 0 / + 30,000).
 
 - **The player:** `0x140b3c790(attacker)` (dmg + 0x1e8) gives the character behind a character or bullet, through
   the bullets that fired it; compared with the player's.

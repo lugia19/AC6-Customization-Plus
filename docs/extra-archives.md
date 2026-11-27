@@ -1,6 +1,7 @@
 # Extra archives
 
-How the mod adds effects and materials without replacing the game's archives (`dll/src/archives.rs`, `build.py`).
+How the mod adds effects and materials without replacing the game's archives (`dll/src/effects/archives.rs`,
+`build.py`).
 Every file the mod adds to them (its effect copies, their resource lists, the neutral models and materials of
 [model-copies.md](model-copies.md)) is new: none replaces a stock file. So instead of shipping whole copies of
 `sfxbnd_commoneffects` (73 MB) and `allmaterial`, which other mods ship too (me3 keeps one copy of a file), the mod

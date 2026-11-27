@@ -17,9 +17,11 @@
 use std::collections::BTreeMap;
 use std::sync::atomic::AtomicUsize;
 
-use crate::ext_values::{self, Block, Channels};
+pub(crate) mod hits;
+
+use crate::effects::ext_values::{self, Block, Channels};
 use crate::game::{self, CHR_MODEL_OFFSET, SLOT_LEFT_ARM, SLOT_LEFT_BACK, game_fn, utf16};
-use crate::rows::{self, ROW_WEAPONS};
+use crate::paint::rows::{self, ROW_WEAPONS};
 use crate::{Hook, log, orig};
 
 struct Weapon {
@@ -132,7 +134,7 @@ unsafe extern "system" fn highlight_impl(view: usize, sections: *const [*const u
                                          filter: i32) {
     let highlight = unsafe { orig::<HighlightFn>(&ORIG_HIGHLIGHT) };
     let caller = HIGHLIGHT_CALLER.load(std::sync::atomic::Ordering::Relaxed);
-    let cursor = if caller == PAINT_HIGHLIGHT_RETURN { crate::panel::cursor() } else { None };
+    let cursor = if caller == PAINT_HIGHLIGHT_RETURN { crate::paint::panel::cursor() } else { None };
     let units = match cursor {
         Some((kind, entry)) if rows::row_of_kind(kind) == Some(ROW_WEAPONS) => match entry {
             Some(which) => UNIT_SECTIONS.get(which..which + 1),

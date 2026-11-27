@@ -1,7 +1,7 @@
 //! The HUD row in the Paint screen (rows.rs): the HUD color, the warning color and an opacity (its choice). The stock
 //! base color (#DFFCFF), red and fully opaque are the stock HUD.
 //!
-//! The package has a prepared copy of the HUD movie (menu/01_000_fe.gfx, tools/prepare_hud.py), which hud_movie.rs
+//! The package has a prepared copy of the HUD movie (menu/01_000_fe.gfx, tools/prepare_hud.py), which movie.rs
 //! rewrites for those values. The game keeps the loaded movie for the whole session and creates the mission HUD
 //! from it at every sortie, so:
 //! - the first time the game opens the movie's file (boot), we keep that file object;
@@ -16,9 +16,11 @@ use std::sync::Mutex;
 use std::thread::ThreadId;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use crate::hud_movie::{self, Look};
-use crate::rows::{self, ROW_HUD};
+mod movie;
+
+use crate::paint::rows::{self, ROW_HUD};
 use crate::{Hook, log, orig};
+use movie::Look;
 
 // The HUD row's choices, in percent.
 const OPACITIES: [u32; 11] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
@@ -117,7 +119,7 @@ unsafe extern "system" fn lookup_impl(system: usize, out: usize, entry: usize) -
         next_open = NextOpen::KeepAsBase;
     } else if let Some(look) = rows_look() {
         // The loaded movie is only dropped once there is one to serve in its place: the game can't reopen the file.
-        if let Some((movie, colors)) = hud_movie::with_look(unsafe { file_bytes(base) }, look) {
+        if let Some((movie, colors)) = movie::with_look(unsafe { file_bytes(base) }, look) {
             let Look { hud, warning, opacity } = look;
             log(&format!("hud: #{hud:06X}, warning #{warning:06X}, opacity {opacity}% ({colors} colors rewritten)"));
             next_open = NextOpen::Serve(movie);
@@ -137,7 +139,7 @@ unsafe extern "system" fn open_file_impl(this: usize, path: *const u8, flags: us
         NextOpen::Nothing => unsafe { open(this, path, flags, mode) },
         NextOpen::KeepAsBase => {
             let file = unsafe { open(this, path, flags, mode) };
-            if file != 0 && unsafe { read::<usize>(file) } == MEMORY_FILE_VTABLE && hud_movie::is_prepared(unsafe { file_bytes(file) }) {
+            if file != 0 && unsafe { read::<usize>(file) } == MEMORY_FILE_VTABLE && movie::is_prepared(unsafe { file_bytes(file) }) {
                 let add_ref: AddRefFn = unsafe { std::mem::transmute(SCALEFORM_ADD_REF) };
                 unsafe { add_ref(file) };
                 BASE_FILE.store(file, Ordering::Relaxed);

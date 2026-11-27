@@ -1,7 +1,7 @@
 # Storage
 
-Where the extra rows keep their values (`dll/src/rows.rs`): in parts of the AC's paint data the game never uses, so
-they're saved with the AC and carried by designs, with nothing of our own to save.
+Where the extra rows keep their values (`dll/src/paint/rows.rs`): in parts of the AC's paint data the game never uses,
+so they're saved with the AC and carried by designs, with nothing of our own to save.
 
 ## The paint data
 

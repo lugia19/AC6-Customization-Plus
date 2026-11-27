@@ -16,9 +16,9 @@
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use crate::panel::{self, DEVICE_SLOT};
+use crate::paint::panel::{self, DEVICE_SLOT};
 use crate::game::{self, leak_utf16};
-use crate::ui::{self, Closure, Function, FunctionTable, Label};
+use crate::paint::ui::{self, Closure, Function, FunctionTable, Label};
 use crate::{Hook, log, orig};
 
 // The rows, top to bottom.

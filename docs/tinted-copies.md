@@ -2,7 +2,7 @@
 
 How the effects the player's columns play ([effect-columns.md](effect-columns.md)) take the player's colors:
 copies of the stock effects built by `fxr/build_fxrs.mjs`, colored by FXR external values the DLL serves
-(`dll/src/ext_values.rs`), the way [AC6-FXR-DLL-POC](https://github.com/lugia19/AC6-FXR-DLL-POC) does.
+(`dll/src/effects/ext_values.rs`), the way [AC6-FXR-DLL-POC](https://github.com/lugia19/AC6-FXR-DLL-POC) does.
 
 ## The copies
 
@@ -63,7 +63,7 @@ at 160/255.
 | 900021-900029 | expansion color |
 | 900000 + 10 × model (9 IDs) | a melee weapon's color (e.g. 902210 for the Vvc-770LB, model 221) |
 
-A weapon without a color gets its default, close to its stock hue (`weapons.rs` WEAPONS).
+A weapon without a color gets its default, close to its stock hue (`weapons/mod.rs` WEAPONS).
 
 ## Flame types
 

@@ -1,5 +1,5 @@
 """Prepares the HUD movie (menu/01_000_fe.gfx, a Scaleform GFX file: SWF tags) for the DLL's HUD rows, so the DLL
-never has to read the file format (dll/src/hud_movie.rs):
+never has to read the file format (dll/src/hud/movie.rs):
 
 - every top-level placement without a color transform gets a neutral one, whose alpha the DLL sets for the opacity;
 - a table of every color in the movie is appended after it (the movie's own length doesn't count it, so the game

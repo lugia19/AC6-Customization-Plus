@@ -1,42 +1,43 @@
 //! More to set in the Paint screen (Armored Core VI 1.09.1): rows below WEATHERING, for the whole AC, the DEVICE row's
 //! hidden brightness setting, and melee weapon colors.
-//! - Menus: rows.rs (the extra rows: a color, optionally a choice and more colors; saved with the AC), panel.rs (their
+//! - paint/: rows.rs (the extra rows: a color, optionally a choice and more colors; saved with the AC), panel.rs (their
 //!   panels, and DEVICE's brightness), ui.rs (the game's menu plumbing they use).
-//! - Features: thrusters.rs (the THRUSTERS row: flames), hud.rs / hud_movie.rs (the HUD row), weapons.rs
-//!   (melee weapon colors: the WEAPON VFX row).
-//! - Shared mechanisms: ext_values.rs (the colors served to the tinted effect copies), columns.rs (the player's own
-//!   columns in the generator-dependent effect tables), archives.rs (our effect and material archives, loaded next to
-//!   the game's), game.rs (memory helpers, shared pointer chains).
+//! - Features: thrusters.rs (the THRUSTERS row: flames), hud/ (the HUD row: mod.rs, movie.rs), weapons/ (melee weapon
+//!   colors, the WEAPON VFX row: mod.rs, hits.rs).
+//! - effects/: ext_values.rs (the colors served to the tinted effect copies), columns.rs (the player's own columns in
+//!   the generator-dependent effect tables), archives.rs (our effect and material archives, loaded next to the
+//!   game's).
+//! - game.rs: memory helpers, shared pointer chains.
 //!
 //! Hooks:
-//! - 4 Paint list functions, in rows.rs; the panels' setup and the material text (DEVICE's labels), in panel.rs.
-//! - 0x142b56480 FXR external value read, in ext_values.rs.
+//! - 4 Paint list functions, in paint/rows.rs; the panels' setup and the material text (DEVICE's labels), in
+//!   paint/panel.rs.
+//! - 0x142b56480 FXR external value read, in effects/ext_values.rs.
 //! - 0x140829de0 a character's generator color type, 0x1415cdd90 / 0x1415ce050 the effect tables' lookups,
-//!   0x140698380 the bullet effect spawn and 0x1408f0190 the muzzle flash spawn, in columns.rs.
-//! - 0x141260380 the in-game stay load (effects) and 0x14129dbf0 the boot material load: our archives, in archives.rs.
-//! - 0x141609040 menu movie lookup and 0x1415f40b0 the Scaleform file opener: the HUD's look, in hud.rs.
+//!   0x140698380 the bullet effect spawn and 0x1408f0190 the muzzle flash spawn, in effects/columns.rs.
+//! - 0x141260380 the in-game stay load (effects) and 0x14129dbf0 the boot material load: our archives, in
+//!   effects/archives.rs.
+//! - 0x141609040 menu movie lookup and 0x1415f40b0 the Scaleform file opener: the HUD's look, in hud/mod.rs.
 //! - 0x1410ff770 a part model's paint: the player's weapon models' color entries; 0x14102c4c0 the Paint preview's
-//!   highlight: WEAPON VFX flashes the weapons; in weapons.rs.
+//!   highlight: WEAPON VFX flashes the weapons; in weapons/mod.rs.
 //! - 0x140995870 / 0x140995780 hit effect dispatchers and 0x140b9f390 the hit effect list: the player's melee hits'
-//!   tinted copies, in hits.rs.
+//!   tinted copies, in weapons/hits.rs.
 //! The game's Arxan protection restores code it guards to its original bytes at irregular times, silently removing
 //! hooks: the mod's me3 profile turns it off (disable_arxan).
 //!
 //! One thread applies the features' settings when they change (update_loop). Logs to
 //! Game\debug-logs\customization_plus.log.
 
-mod archives;
-mod columns;
-mod ext_values;
+mod effects;
 mod game;
-mod hits;
 mod hud;
-mod hud_movie;
-mod panel;
-mod rows;
+mod paint;
 mod thrusters;
-mod ui;
 mod weapons;
+
+use effects::{archives, columns, ext_values};
+use paint::{panel, rows};
+use weapons::hits;
 
 use std::fs::File;
 use std::io::Write;

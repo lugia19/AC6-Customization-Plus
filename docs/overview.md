@@ -33,9 +33,10 @@ aren't there.
 
 ## The DLL
 
-`dll/src`, by mechanism: `rows.rs`, `panel.rs`, `ui.rs` (Paint UI); `ext_values.rs` (served values), `columns.rs`
-(effect columns); `thrusters.rs`, `hud.rs` / `hud_movie.rs`, `weapons.rs`, `hits.rs` (features); `game.rs` (memory helpers,
-the player and paint data pointer chains). One thread (`lib.rs` update loop) applies changed settings every 200 ms.
+`dll/src`, by mechanism: `paint/` (the Paint UI: `rows.rs`, `panel.rs`, `ui.rs`); `effects/` (`ext_values.rs` the
+served values, `columns.rs` the effect columns, `archives.rs` our archives); the features, `thrusters.rs`, `hud/`
+(`mod.rs`, `movie.rs`) and `weapons/` (`mod.rs`, `hits.rs`); `game.rs` (memory helpers, the player and paint data
+pointer chains). One thread (`lib.rs` update loop) applies changed settings every 200 ms.
 Log: `Game\debug-logs\customization_plus.log`.
 
 Hooks (21). The game's Arxan protection puts back code it guards at irregular times, removing hooks, so the me3
@@ -49,19 +50,19 @@ profile turns it off (`disable_arxan`).
 | `0x14045de80` | is-normal-slot | DEVICE built as a color row (rows.rs) |
 | `0x140f3fd90` | Paint panels setup | hides our panel and list host; keeps the panel state (panel.rs) |
 | `0x140f35c40` | material text | "Brightness N%" (panel.rs) |
-| `0x14102c4c0` | preview highlight | WEAPON VFX flashes the weapons (weapons.rs) |
+| `0x14102c4c0` | preview highlight | WEAPON VFX flashes the weapons (weapons/mod.rs) |
 | `0x142b56480` | FXR external value read | serves the colors (ext_values.rs) |
 | `0x140829de0` | a character's generator color type | the player's column (columns.rs) |
 | `0x1415cdd90`, `0x1415ce050` | the effect tables' lookups | answer the custom columns (columns.rs) |
 | `0x140698380` | bullet effect spawn | the player's bullets' effects through the columns (columns.rs) |
 | `0x1408f0190` | muzzle flash spawn | the player's shots' muzzle flashes through the columns (columns.rs) |
-| `0x1410ff770` | a part model's paint | the player's weapon models' color entries (weapons.rs) |
+| `0x1410ff770` | a part model's paint | the player's weapon models' color entries (weapons/mod.rs) |
 | `0x140995870`, `0x140995780` | hit effect dispatchers | note the player's melee hits (hits.rs) |
 | `0x140b9f390` | hit effect list | swaps in the weapon's hit copies (hits.rs) |
 | `0x14129dbf0` | boot material load | loads our material archive (archives.rs) |
 | `0x141260380` | in-game stay load | loads our effect archive (archives.rs) |
-| `0x141609040` | menu movie lookup | the HUD movie each sortie (hud.rs) |
-| `0x1415f40b0` | Scaleform file opener | serves the rewritten HUD movie (hud.rs) |
+| `0x141609040` | menu movie lookup | the HUD movie each sortie (hud/mod.rs) |
+| `0x1415f40b0` | Scaleform file opener | serves the rewritten HUD movie (hud/mod.rs) |
 
 ## The build
 
@@ -77,8 +78,8 @@ profile turns it off (`disable_arxan`).
 | `customization_plus.dll`, `customization-plus.me3` | `dll/`, the repo | |
 
 The DLL and the build share some tables: the build checks the flame type labels agree, and writes the weapon table
-(`dll/src/weapon_table.rs`) from `tools/weapons.py` and the game's data, and the effect tables' custom columns
-(`dll/src/effect_table.rs`, [effect-columns.md](effect-columns.md)); both are committed so the DLL builds on its own.
+(`dll/src/weapons/weapon_table.rs`) from `tools/weapons.py` and the game's data, and the effect tables' custom columns
+(`dll/src/effects/effect_table.rs`, [effect-columns.md](effect-columns.md)); both are committed so the DLL builds on its own.
 The game's `regulation.bin` is only read.
 
 ## Adding a melee weapon

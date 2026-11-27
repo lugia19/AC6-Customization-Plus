@@ -1,7 +1,7 @@
 # Material overrides
 
 How the player's melee weapons' materials (blades, emissives) get their colors (`tools/weapons.py`,
-`tools/shaders.py`, `dll/src/weapons.rs`). The class names below are Elden Ring's (same engine, which keeps them).
+`tools/shaders.py`, `dll/src/weapons/mod.rs`). The class names below are Elden Ring's (same engine, which keeps them).
 
 ## The colored materials
 

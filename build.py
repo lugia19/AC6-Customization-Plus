@@ -31,7 +31,8 @@ PACKAGE = os.path.join(ROOT, "package")
 # Thruster color type N uses column sfxIdN of the generator-dependent effect tables. Stock types 0-2 (orange, blue,
 # Coral); the flame types are custom types 3-6 (unused in vanilla): combustion, current, Coral, ALLMIND, whose flames
 # are bundles of copies tinted with the player's color (fxr/build_fxrs.mjs). Only the player's AC gets them: the DLL
-# hooks the type (dll/src/columns.rs). Elsewhere a custom type uses what stock type CUSTOM_TYPES_STOCK[k] does.
+# hooks the type (dll/src/effects/columns.rs). Elsewhere a custom type uses what stock type CUSTOM_TYPES_STOCK[k]
+# does.
 STOCK_COLOR_TYPES = (0, 1, 2)
 FIRST_CUSTOM_TYPE = 3
 CUSTOM_TYPES_STOCK = (0, 1, 2, 1)
@@ -39,7 +40,8 @@ CUSTOM_TYPES_STOCK = (0, 1, 2, 1)
 EXPANSION_ROWS = range(990000, 1000000)
 # Thruster effect rows that stay stock: the exhaust fumes (smoke only, no flame).
 STOCK_FLAME_ROWS = {410031}
-# Our own archives, holding only what we add, loaded by the DLL next to the game's (dll/src/archives.rs names them).
+# Our own archives, holding only what we add, loaded by the DLL next to the game's (dll/src/effects/archives.rs names
+# them).
 OWN_EFFECTS = os.path.join("sfx", "sfxbnd_customizationplus.ffxbnd.dcx")
 OWN_MATERIALS = os.path.join("material", "customizationplus.matbinbnd.dcx")
 # The game registers an effect archive's FXRs only up to the first entry ID >= this (0x1403f4540); WitchyBND numbers
@@ -106,7 +108,7 @@ def main():
     weapon_data = weapons.derive(params, defs, os.path.join(unpacked(effects), "effect"), weapon_models, anibnds)
     weapons.report(weapon_models, weapon_data)
     weapon_colors = weapons.material_colors(unpacked(materials))
-    write_generated("weapon_table.rs", weapons.rust_table(weapon_models, weapon_data, weapon_colors))
+    write_generated(os.path.join("weapons", "weapon_table.rs"), weapons.rust_table(weapon_models, weapon_data, weapon_colors))
     # The DLL's other generated table (effect_table.rs) comes after the effects are built: built again if it changes.
     cargo = build_dll()
 
@@ -204,7 +206,7 @@ def main():
             if any(value != -1 for value in values):
                 entries.append(f"    ({row}, [{', '.join(map(str, values))}]),")
         lines += [f"const {name}: [(i32, [i32; CUSTOM_TYPES]); {len(entries)}] = [", *entries, "];", ""]
-    if write_generated("effect_table.rs", "\n".join(lines)):
+    if write_generated(os.path.join("effects", "effect_table.rs"), "\n".join(lines)):
         cargo.wait()
         cargo = build_dll()
 
@@ -226,14 +228,14 @@ def main():
 
     shutil.rmtree(PACKAGE, ignore_errors=True)
     os.makedirs(os.path.join(PACKAGE, "mod", "menu"))
-    # The Paint movie with the extra rows' clips (dll/src/rows.rs).
+    # The Paint movie with the extra rows' clips (dll/src/paint/rows.rs).
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_gfx.py"),
                     os.path.join(args.game, "menu", "02_coloring.gfx"),
                     os.path.join(PACKAGE, "mod", "menu", "02_coloring.gfx")], check=True)
     for source, target in [(own_effects, OWN_EFFECTS), (own_materials, OWN_MATERIALS), (shader_bundle, shaders.BUNDLE)]:
         os.makedirs(os.path.join(PACKAGE, "mod", os.path.dirname(target)), exist_ok=True)
         shutil.copy(source, os.path.join(PACKAGE, "mod", target))
-    # The HUD movie with the table of its colors, for the HUD rows (dll/src/hud_movie.rs).
+    # The HUD movie with the table of its colors, for the HUD rows (dll/src/hud/movie.rs).
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "prepare_hud.py"),
                     os.path.join(args.game, "menu", "01_000_fe.gfx"),
                     os.path.join(PACKAGE, "mod", "menu", "01_000_fe.gfx")], check=True)

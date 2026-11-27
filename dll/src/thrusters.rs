@@ -2,9 +2,10 @@
 //! tinted copies (ext_values.rs: 900001, 900012), and the flame type (columns.rs). Until the player picks colors: white
 //! flames, ALLMIND's mint accent.
 
-use crate::ext_values::{self, Block, Channels};
-use crate::rows::{self, ROW_THRUSTER};
-use crate::{columns, log};
+use crate::effects::columns;
+use crate::effects::ext_values::{self, Block, Channels};
+use crate::paint::rows::{self, ROW_THRUSTER};
+use crate::log;
 
 // The row's choices: the generator's own type, then the custom types from columns::FIRST_CUSTOM_TYPE on.
 const FLAME_TYPES: [&str; 5] = ["Generator's own", "Combustion", "Current", "Coral", "ALLMIND"];
