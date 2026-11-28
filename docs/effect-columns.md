@@ -22,7 +22,13 @@ called for these two params exactly as often as their lookups ran.
 The type is the generator's thrustersColorType, read through `0x140829de0(chr_module)` (the character at
 `[chr_module + 8]`) every time one of these effects is picked: at each thruster event (`0x140786250`, `0x1407859f0`,
 `0x1407866c0`, respawn `0x140865510`) and by the expansions' bullet and pulse armor code. Stock uses types 0-2;
-columns 3-7 are empty in both tables.
+columns 3-7 are empty in both tables (free for a params-only mod's own types).
+
+Its other callers use the type itself, not a column (19 calls in all; none indexes an unchecked array with it): three
+TAE event handlers (`0x14077cda0`, `0x14077cfb0`, `0x14077d1b0`) play an event only for the types whose enable byte
+is set (0-3; any other type plays it), the boost sound sets its Wwise `generator_type` switch from the type's row in
+a param (none: "no_param"), `0x1408a0c10` has a Coral case (`== 2`), a predicate (`0x1407d93e0`) compares it, and
+`0x140785ea0` reads the NPC thruster table (param 0xB3, lookup `0x1415cdce0`, same rules).
 
 Melee weapons go through the same lookup: every effect a weapon part's animation spawns (TAE event type 96,
 `0x140787900`; Elden Ring's `CSChrTaeAnimEvent`) is run, for an AC, through the replace table with the owner's type.
@@ -30,9 +36,10 @@ No stock weapon effect has a row, so they all play as is.
 
 ## The player's columns
 
-Columns 3-6, one per flame type: 3 combustion, 4 current, 5 Coral, 6 ALLMIND. They aren't in the regulation, which
-stays stock (other mods ship their own): the build writes them to `dll/src/effects/effect_table.rs`, and hooks on both
-lookups answer types 3-6 from it, leaving the rest to the game. A row the file doesn't have (another mod's new
+Types 10-13, one per flame type: 10 combustion, 11 current, 12 Coral, 13 ALLMIND. Past the tables' columns 0-7, so a
+mod's own types never meet ours, and not in the regulation, which stays stock (other mods ship their own): the build
+writes their columns to `dll/src/effects/effect_table.rs`, and hooks on both lookups answer types 10-13 from it,
+leaving the rest to the game. A row the file doesn't have (another mod's new
 booster or expansion row) gets what the custom type's stock type gives (ALLMIND: current's), so it plays as in that
 mod, without our colors.
 
@@ -41,12 +48,15 @@ mod, without our colors.
 - **Replace table:** each row gets what the matching stock type uses (ALLMIND: current's), as its tinted copy if it
   has one: so a Coral flame type also gets the Coral expansion effects, recolored.
 - **Weapon rows:** a replace row for each melee weapon effect (below; the game has none, so stock types get the
-  effect itself), whose columns 3-6 all play the weapon's tinted bundle: a weapon's look doesn't depend on the flame
-  type.
+  effect itself), whose custom columns all play the weapon's tinted bundle: a weapon's look doesn't depend on the
+  flame type.
 
-The hook on `0x140829de0` returns a custom column for the player's character and the stock type for everyone else.
-Which column: the THRUSTERS row's flame type ("Generator's own" = 3 + the generator's stock type). So the same
-generator or weapon on an enemy stays stock, and without the DLL nothing ever asks for columns 3-6.
+The hook on `0x140829de0` returns a custom type for the player's character and the stock type for everyone else.
+Which custom type: the THRUSTERS row's flame type ("Generator's own" = 10 + the generator's stock type; a mod's own
+type 3-7 stays as it is). Only the 12 calls whose type goes to a lookup get it, told apart by their return address
+(checked at install to be calls to `0x140829de0`); the other callers above get the stock type the flame type stands
+for (the generator's own, or 0 / 1 / 2, ALLMIND 1), so the player's events, boost sound and Coral case follow the
+flames. The same generator or weapon on an enemy stays stock, and without the DLL nothing ever asks for types 10-13.
 
 **Bullets.** Some effects are a bullet's, spawned by plain ID (`0x140698380`), without the table: Assault Armor's
 blast, the MOONLIGHT / ML-REDSHIFT light waves. The DLL hooks that spawn too and, for the player's bullets (the

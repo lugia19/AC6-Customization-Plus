@@ -67,9 +67,9 @@ A weapon without a color gets its default, close to its stock hue (`weapons/mod.
 
 ## Flame types
 
-- **Combustion, Current, Coral** (columns 3-5): that type's stock flames, tinted. They differ in shape and detail,
+- **Combustion, Current, Coral** (types 10-12): that type's stock flames, tinted. They differ in shape and detail,
   not only in color: Current has its own flame model, Coral adds sparkles and haze.
-- **ALLMIND** (column 6): ALLMIND is a boss, not an AC, with thruster effects of its own (in `sfxbnd_m30`). Its type
+- **ALLMIND** (type 13): ALLMIND is a boss, not an AC, with thruster effects of its own (in `sfxbnd_m30`). Its type
   plays, per flame row, the current flame or the boss's effects, scaled down for an AC:
   - regular boosting: the current flame plus the boss's 642001 (spark spray, steady light, start flash; its own
     flames left out);

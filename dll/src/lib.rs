@@ -81,6 +81,7 @@ fn install() -> Result<(), String> {
             return Err(format!("prologue at {addr:#x} doesn't match (not 1.09.1?)"));
         }
     }
+    columns::check_lookup_calls()?;
     let mut detours = Vec::new();
     for (target, _, detour, trampoline) in hooks {
         let d = unsafe { RawDetour::new(target as *const (), detour) }.map_err(|e| e.to_string())?;
