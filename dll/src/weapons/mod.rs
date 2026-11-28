@@ -21,6 +21,7 @@ mod materials;
 use crate::effects::served_colors::{self, Block, Channels};
 use crate::game::{self, SLOT_LEFT_ARM, SLOT_LEFT_BACK, game_fn, utf16};
 use crate::paint::rows::{self, ROW_WEAPONS};
+use crate::paint::storage;
 use crate::{Hook, log};
 
 pub(crate) fn hooks() -> [Hook; 2] {
@@ -87,13 +88,13 @@ const _: () = assert!(WEAPONS.len() <= STORAGE_SECTIONS.len() * FIELDS_PER_SECTI
 
 /// Where a weapon's color is in the paint block.
 fn storage_offset(weapon: usize) -> usize {
-    rows::color_field(STORAGE_SECTIONS[weapon / FIELDS_PER_SECTION], weapon % FIELDS_PER_SECTION)
+    storage::color_field(STORAGE_SECTIONS[weapon / FIELDS_PER_SECTION], weapon % FIELDS_PER_SECTION)
 }
 
 /// Where the expansion color is in the paint block.
 fn expansion_offset() -> usize {
-    let (section, field) = rows::EXPANSION_COLOR_FIELD;
-    rows::color_field(section, field)
+    let (section, field) = storage::EXPANSION_COLOR_FIELD;
+    storage::color_field(section, field)
 }
 
 // ---- the row's entries ----------------------------------------------------------------------------------------------

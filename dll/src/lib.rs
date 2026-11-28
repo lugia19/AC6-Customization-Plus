@@ -1,17 +1,18 @@
 //! More to set in the Paint screen (Armored Core VI 1.09.1): rows below WEATHERING, for the whole AC, the DEVICE row's
 //! hidden brightness setting, and melee weapon colors.
-//! - paint/: rows.rs (the extra rows: a color, optionally a choice and more colors; saved with the AC), panels.rs
-//!   (their panels, and DEVICE's brightness), game_menu.rs (the game's menu plumbing they use).
+//! - paint/: the extra rows. rows.rs (what they are: a color, optionally a choice and more colors), storage.rs (their
+//!   values, saved with the AC), list.rs (the rows in the Paint list), panels.rs (their panels), device.rs (DEVICE's
+//!   brightness), game_menu.rs (the game's menu plumbing they use).
 //! - Features: thrusters.rs (the THRUSTERS row: flames), hud/ (the HUD row: mod.rs, movie.rs), weapons/ (melee weapon
-//!   colors, the WEAPON VFX row: mod.rs, hit_effects.rs).
+//!   colors, the WEAPON VFX row: mod.rs, materials.rs, highlight.rs, hit_effects.rs).
 //! - effects/: served_colors.rs (the colors served to the tinted effect copies), generator_type.rs (the player's own
 //!   columns in the generator-dependent effect tables), extra_archives.rs (our effect and material archives, loaded
 //!   next to the game's).
 //! - game.rs: memory helpers, shared pointer chains.
 //!
 //! Hooks:
-//! - 4 Paint list functions, in paint/rows.rs; the panels' setup and the material text (DEVICE's labels), in
-//!   paint/panels.rs.
+//! - 4 Paint list functions, in paint/list.rs; the panels' setup, in paint/panels.rs; the material text (DEVICE's
+//!   labels), in paint/device.rs.
 //! - 0x142b56480 FXR external value read, in effects/served_colors.rs.
 //! - 0x140829de0 a character's generator color type, 0x1415cdd90 / 0x1415ce050 the effect tables' lookups,
 //!   0x140698380 the bullet effect spawn and 0x1408f0190 the muzzle flash spawn, in effects/generator_type.rs.
@@ -19,7 +20,7 @@
 //!   effects/extra_archives.rs.
 //! - 0x141609040 menu movie lookup and 0x1415f40b0 the Scaleform file opener: the HUD's look, in hud/mod.rs.
 //! - 0x1410ff770 a part model's paint: the player's weapon models' color entries; 0x14102c4c0 the Paint preview's
-//!   highlight: WEAPON VFX flashes the weapons; in weapons/mod.rs.
+//!   highlight: WEAPON VFX flashes the weapons; in weapons/materials.rs and weapons/highlight.rs.
 //! - 0x140995870 / 0x140995780 hit effect dispatchers and 0x140b9f390 the hit effect list: the player's melee hits'
 //!   tinted copies, in weapons/hit_effects.rs.
 //! The game's Arxan protection restores code it guards to its original bytes at irregular times, silently removing
@@ -36,7 +37,7 @@ mod thrusters;
 mod weapons;
 
 use effects::{extra_archives, generator_type, served_colors};
-use paint::{panels, rows};
+use paint::{list, panels};
 use weapons::hit_effects;
 
 use std::fs::File;
@@ -69,7 +70,7 @@ fn install() -> Result<(), String> {
     let mut hooks: Vec<Hook> = served_colors::hooks().into();
     hooks.extend(generator_type::hooks());
     hooks.extend(extra_archives::hooks());
-    hooks.extend(rows::hooks());
+    hooks.extend(list::hooks());
     hooks.extend(hud::hooks());
     hooks.extend(panels::hooks());
     hooks.extend(weapons::hooks());
