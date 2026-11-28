@@ -1,7 +1,7 @@
-//! The HUD row in the Paint screen (rows.rs): the HUD color, the warning color and an opacity (its choice). The stock
-//! base color (#DFFCFF), red and fully opaque are the stock HUD.
+//! The HUD row in the Paint screen (paint/rows.rs): the HUD color, the warning color and an opacity (its choice). The
+//! stock base color (#DFFCFF), red and fully opaque are the stock HUD.
 //!
-//! The package has a prepared copy of the HUD movie (menu/01_000_fe.gfx, tools/prepare_hud.py), which movie.rs
+//! The package has a prepared copy of the HUD movie (menu/01_000_fe.gfx, tools/prepare_hud.py), which hud/movie.rs
 //! rewrites for those values. The game keeps the loaded movie for the whole session and creates the mission HUD
 //! from it at every sortie, so:
 //! - the first time the game opens the movie's file (boot), we keep that file object;

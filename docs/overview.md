@@ -34,33 +34,33 @@ aren't there.
 ## The DLL
 
 `dll/src`, by mechanism: `paint/` (the Paint UI: `rows.rs`, `panels.rs`, `game_menu.rs`); `effects/` (`served_colors.rs`
-the served values, `generator_type.rs` the effect columns, `extra_archives.rs` our archives); the features,
-`thrusters.rs`, `hud/` (`mod.rs`, `movie.rs`) and `weapons/` (`mod.rs`, `hit_effects.rs`); `game.rs` (memory helpers,
-the player and paint data pointer chains). One thread (`lib.rs` update loop) applies changed settings every 200 ms. Log:
-`Game\debug-logs\customization_plus.log`.
+the served values, `generator_type.rs` the effect columns, `extra_archives.rs` our archives); the
+features, `thrusters.rs`, `hud/` (`mod.rs`, `movie.rs`) and `weapons/` (`mod.rs`, `hit_effects.rs`); `game.rs` (memory
+helpers, the player and paint data pointer chains). One thread (`lib.rs` update loop) applies changed settings every 200
+ms. Log: `Game\debug-logs\customization_plus.log`.
 
 Hooks (21). The game's Arxan protection puts back code it guards at irregular times, removing hooks, so the me3
 profile turns it off (`disable_arxan`).
 
 | Hook | Function | For |
 |---|---|---|
-| `0x140f418d0` | Paint row builder | keeps the edit context while it runs (rows.rs) |
-| `0x140d3cb00` | list description hand-off | appends our rows (rows.rs) |
-| `0x140f43610` | row kind -> panel | our rows' and DEVICE's panels (rows.rs) |
-| `0x14045de80` | is-normal-slot | DEVICE built as a color row (rows.rs) |
-| `0x140f3fd90` | Paint panels setup | hides our panel and list host; keeps the panel state (panels.rs) |
-| `0x140f35c40` | material text | "Brightness N%" (panels.rs) |
+| `0x140f418d0` | Paint row builder | keeps the edit context while it runs (paint/rows.rs) |
+| `0x140d3cb00` | list description hand-off | appends our rows (paint/rows.rs) |
+| `0x140f43610` | row kind -> panel | our rows' and DEVICE's panels (paint/rows.rs) |
+| `0x14045de80` | is-normal-slot | DEVICE built as a color row (paint/rows.rs) |
+| `0x140f3fd90` | Paint panels setup | hides our panel and list host; keeps the panel state (paint/panels.rs) |
+| `0x140f35c40` | material text | "Brightness N%" (paint/panels.rs) |
 | `0x14102c4c0` | preview highlight | WEAPON VFX flashes the weapons (weapons/mod.rs) |
-| `0x142b56480` | FXR external value read | serves the colors (served_colors.rs) |
-| `0x140829de0` | a character's generator color type | the player's column (generator_type.rs) |
-| `0x1415cdd90`, `0x1415ce050` | the effect tables' lookups | answer the custom columns (generator_type.rs) |
-| `0x140698380` | bullet effect spawn | the player's bullets' effects through the columns (generator_type.rs) |
-| `0x1408f0190` | muzzle flash spawn | the player's shots' muzzle flashes through the columns (generator_type.rs) |
+| `0x142b56480` | FXR external value read | serves the colors (effects/served_colors.rs) |
+| `0x140829de0` | a character's generator color type | the player's column (effects/generator_type.rs) |
+| `0x1415cdd90`, `0x1415ce050` | the effect tables' lookups | answer the custom columns (effects/generator_type.rs) |
+| `0x140698380` | bullet effect spawn | the player's bullets' effects through the columns (effects/generator_type.rs) |
+| `0x1408f0190` | muzzle flash spawn | the player's shots' muzzle flashes through the columns (effects/generator_type.rs) |
 | `0x1410ff770` | a part model's paint | the player's weapon models' color entries (weapons/mod.rs) |
-| `0x140995870`, `0x140995780` | hit effect dispatchers | note the player's melee hits (hit_effects.rs) |
-| `0x140b9f390` | hit effect list | swaps in the weapon's hit copies (hit_effects.rs) |
-| `0x14129dbf0` | boot material load | loads our material archive (extra_archives.rs) |
-| `0x141260380` | in-game stay load | loads our effect archive (extra_archives.rs) |
+| `0x140995870`, `0x140995780` | hit effect dispatchers | note the player's melee hits (weapons/hit_effects.rs) |
+| `0x140b9f390` | hit effect list | swaps in the weapon's hit copies (weapons/hit_effects.rs) |
+| `0x14129dbf0` | boot material load | loads our material archive (effects/extra_archives.rs) |
+| `0x141260380` | in-game stay load | loads our effect archive (effects/extra_archives.rs) |
 | `0x141609040` | menu movie lookup | the HUD movie each sortie (hud/mod.rs) |
 | `0x1415f40b0` | Scaleform file opener | serves the rewritten HUD movie (hud/mod.rs) |
 

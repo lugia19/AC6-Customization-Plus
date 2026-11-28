@@ -1,7 +1,7 @@
 //! The extra rows in the Paint screen's per-part list, after WEATHERING. A row is one value set for the whole AC, never
-//! per part: a color, and optionally a choice from a list and more colors, which its panel (panels.rs) offers. How
-//! the Paint screen builds its list and panels, and what each hook is for: docs/paint-ui.md; storage: docs/storage.md.
-//! The rows' clips are in the Paint movie (tools/build_gfx.py; its row count matches ROW_COUNT).
+//! per part: a color, and optionally a choice from a list and more colors, which its panel (paint/panels.rs) offers.
+//! How the Paint screen builds its list and panels, and what each hook is for: docs/paint-ui.md; storage:
+//! docs/storage.md. The rows' clips are in the Paint movie (tools/build_gfx.py; its row count matches ROW_COUNT).
 //!
 //! The rows are items of ours, appended to the list the game's row builder made, built as it builds its color rows:
 //! our label, our kind (a value no stock row has), our refresh (the swatch) and the color rows' on-confirm (into the
@@ -10,7 +10,7 @@
 //! Hooks:
 //! - 0x140f418d0 row builder: keeps the edit context it is given while it runs, for the hand-off below.
 //! - 0x140d3cb00 list -> list widget: the row builder's call gets our rows appended first.
-//! - 0x140f43610 row kind -> panel: our rows and DEVICE get the panel panels.rs builds.
+//! - 0x140f43610 row kind -> panel: our rows and DEVICE get the panel paint/panels.rs builds.
 //! - 0x14045de80 is-normal-slot: DEVICE is (so its stock row leads to a panel).
 
 use std::sync::OnceLock;
@@ -148,7 +148,7 @@ pub(crate) fn claim(
     choices: Option<(&str, &[&str], u32)>,
 ) {
     assert!(extra_colors.len() < MAX_COLORS);
-    // Their panel's items (panels.rs): color, color, choice; or up to three colors.
+    // Their panel's items (paint/panels.rs): color, color, choice; or up to three colors.
     assert!(choices.is_none() || extra_colors.len() == 1);
     let choices = choices.map(|(title, labels, default)| {
         assert!(!labels.is_empty() && labels.len() <= CHOICE_MASK as usize && (default as usize) < labels.len());
@@ -249,7 +249,7 @@ pub(crate) fn choice(row: usize) -> Option<u32> {
     Some(shown_choice(choices, game::paint_value(choice_offset(row))?))
 }
 
-// ---- for the panel (panels.rs): in a paint block, the edit context's working one ------------------------------------
+// ---- for the panel (paint/panels.rs): in a paint block, the edit context's working one -------------------------------
 
 /// A row's color (`which`: 0 the row's, 1 and 2 its extra ones) as stored (RGBA bytes, alpha 0xFF).
 pub(crate) unsafe fn stored_color(paint: usize, row: usize, which: usize) -> u32 {

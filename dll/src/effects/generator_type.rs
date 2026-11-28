@@ -10,8 +10,9 @@
 //!
 //! The custom columns aren't in the regulation (it stays stock): the tables' only readers, their lookups `int
 //! lookup(color_type, row)` (0x1415cdd90 ThrustersSfxIdParam_PC, 0x1415ce050 GeneratorTypeSfxIdRplace_PC; the row
-//! itself for a missing row or a type outside 0-7), are hooked and answer custom types from generator_type_table.rs;
-//! rows it doesn't have (added by other mods) get what the custom type's stock type gives.
+//! itself for a missing row or a type outside 0-7), are hooked and answer custom types from
+//! effects/generator_type_table.rs; rows it doesn't have (added by other mods) get what the custom type's stock type
+//! gives.
 //!
 //! Bullets spawn their effects by plain ID, so the bullet effect spawn 0x140698380 is hooked too: the player's
 //! bullets' effects with custom columns go through the table with the player's column. So do the muzzle flashes of the

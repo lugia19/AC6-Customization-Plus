@@ -1,18 +1,18 @@
 //! WEAPON VFX: the player's melee weapons in colors of their own, saved with the AC.
 //! The weapons are tools/weapons.py's WEAPONS; what they play and their materials' parameters come from the game's data
-//! (the build writes weapon_table.rs).
-//! - Effects: each weapon effect has a replace row whose custom columns (the player's only: generator_type.rs's color
-//!   type hook) play a copy tinted by external values: a weapon's color on a block from EXT_BASE + EXT_BLOCK * its
-//!   model (served_colors.rs). Its hit effects: hit_effects.rs.
+//! (the build writes weapons/weapon_table.rs).
+//! - Effects: each weapon effect has a replace row whose custom columns (the player's only: effects/generator_type.rs's
+//!   color type hook) play a copy tinted by external values: a weapon's color on a block from EXT_BASE + EXT_BLOCK *
+//!   its model (effects/served_colors.rs). Its hit effects: weapons/hit_effects.rs.
 //! - Colored materials of the part (blades, emissives): entries in the player's weapon models' material param
 //!   modifiers, under names whose keys the build gave the params in their shaders (docs/material-overrides.md), added
-//!   when the game paints a model (hook 0x1410ff770).
-//! Colors: the WEAPON VFX row (rows.rs), saved with the AC: every melee weapon has its own color in a paint section no
-//! part uses (WEAPONS' order: section 9's ten color fields, then section 6's; docs/storage.md), and the panel shows the
-//! two equipped ones: the left-arm melee weapon and the left-back one (melee weapons go nowhere else). A weapon
-//! without a color keeps its stock blade, and its effects get the weapon's default color. The panel's third entry is
-//! the core expansion's effects' color (one for every expansion; its effects are replace rows too). On the row the
-//! preview flashes the weapons' units, in the panel the hovered weapon's (the highlight hook 0x14102c4c0).
+//!   when the game paints a model (hook 0x1410ff770). Colors: the WEAPON VFX row (paint/rows.rs), saved with the AC:
+//!   every melee weapon has its own color in a paint section no part uses (WEAPONS' order: section 9's ten color
+//!   fields, then section 6's; docs/storage.md), and the panel shows the two equipped ones: the left-arm melee weapon
+//!   and the left-back one (melee weapons go nowhere else). A weapon without a color keeps its stock blade, and its
+//!   effects get the weapon's default color. The panel's third entry is the core expansion's effects' color (one for
+//!   every expansion; its effects are replace rows too). On the row the preview flashes the weapons' units, in the
+//!   panel the hovered weapon's (the highlight hook 0x14102c4c0).
 
 use std::collections::BTreeMap;
 use std::sync::atomic::AtomicUsize;
@@ -34,7 +34,7 @@ struct Weapon {
     variation: i32,
     /// Its materials' color params, as its model's entries for them.
     colors: &'static [Color],
-    /// The hit effects it makes, which have copies (hit_effects.rs).
+    /// The hit effects it makes, which have copies (weapons/hit_effects.rs).
     hits: &'static [i32],
 }
 

@@ -1,6 +1,6 @@
-//! The THRUSTERS row (rows.rs): the thruster color and the accent color (the ALLMIND type's flames), served to the
-//! tinted copies (served_colors.rs: 900001, 900012), and the flame type (generator_type.rs). Until the player picks
-//! colors: white flames, ALLMIND's mint accent.
+//! The THRUSTERS row (paint/rows.rs): the thruster color and the accent color (the ALLMIND type's flames), served to
+//! the tinted copies (effects/served_colors.rs: 900001, 900012), and the flame type (effects/generator_type.rs). Until
+//! the player picks colors: white flames, ALLMIND's mint accent.
 
 use crate::effects::generator_type;
 use crate::effects::served_colors::{self, Block, Channels};

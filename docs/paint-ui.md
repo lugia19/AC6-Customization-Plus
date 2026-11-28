@@ -1,9 +1,8 @@
 # Paint UI
 
 How the extra rows, their panels and the preview highlight are added to the Paint screen, and how DEVICE gets its
-brightness back (`dll/src/paint/rows.rs`, `panels.rs`, `game_menu.rs`, the highlight in `weapons/mod.rs`; the movie:
-`tools/build_gfx.py`).
-Where the rows keep their values: [storage.md](storage.md).
+brightness back (`dll/src/paint/rows.rs`, `paint/panels.rs`, `paint/game_menu.rs`, the highlight in `weapons/mod.rs`;
+the movie: `tools/build_gfx.py`). Where the rows keep their values: [storage.md](storage.md).
 
 ## The game's Paint list
 
@@ -75,7 +74,7 @@ them.
   labels and where each entry's color is in the row's section. WEAPON VFX keeps ten colors and shows the two equipped
   weapons' ([storage.md](storage.md)); its labels are the game's own weapon names (the message repository
   `[0x144e256d8]`, `0x14157d750(repository, category 11, EquipParamWeapon ID, fallback)`).
-- **Panel.** The switch in `0x140f43610` has no case for our kinds; the hook returns a panel `panels.rs` builds
+- **Panel.** The switch in `0x140f43610` has no case for our kinds; the hook returns a panel `paint/panels.rs` builds
   (below), with a reference added for the list as the cases do.
 - **Refreshes run every update.** The list's per-clip fill (`0x14100e240`: label, then the refresh, on the stored
   item) runs when the window's `+0xc6d` is set; the Paint screen's update sets it every update (`0x140f42faa`).
@@ -89,7 +88,7 @@ A row's panel (Color / Material for MAIN..OTHER) is a list window: a description
 entry, an on-confirm std::function (returns the job that opens what comes next) and a refresh std::function (fills
 the entry's clip `Item_N_0` every frame, item + 0x1b8). The game's builder `0x140f49590` makes the description and
 constructs the panel object on a panel clip (`0x140f47160(panel, clip handle, description, owner)`, 0x1da8 bytes).
-`panels.rs` does the same with its own entries:
+`paint/panels.rs` does the same with its own entries:
 
 | Entry | Refresh | On confirm |
 |---|---|---|
@@ -135,14 +134,14 @@ The AC preview flashes the parts the cursor's row edits.
 
 ## DEVICE's brightness
 
-The game has it, but hides it: DEVICE's material (90-99, ten light intensity materials) sets how bright the AC's
-lights are, and the stock DEVICE row is built color-only, with no way into the material menu. Two of the row hooks
-bring it back: is-normal-slot answers true for DEVICE, so its row is built like MAIN..OTHER, and the panel switch gets
-a panel from `panels.rs` for slot 5: the game's own Color entry (`0x140f3b1c0(screen, desc, 5, label)`) and a Brightness
+The game has it, but hides it: DEVICE's material (90-99, ten light intensity materials) sets how bright the AC's lights
+are, and the stock DEVICE row is built color-only, with no way into the material menu. Two of the row hooks bring it
+back: is-normal-slot answers true for DEVICE, so its row is built like MAIN..OTHER, and the panel switch gets a panel
+from `paint/panels.rs` for slot 5: the game's own Color entry (`0x140f3b1c0(screen, desc, 5, label)`) and a Brightness
 entry doing what the game's Material entry would for slot 5. Its confirm opens the stock material picker,
-`0x140f38320(screen, out, a3 + 0x10, 5)`, which lists materials 90-99 (`0x14045da60` gives 90 for DEVICE). Its
-refresh is the game's Material entry refresh (`0x140f47e80`) redone for slot 5: the icon (`0x140f44fd0`,
-`0x140f45260(icon, material)`) and the menu's text (`0x140f35c40`).
+`0x140f38320(screen, out, a3 + 0x10, 5)`, which lists materials 90-99 (`0x14045da60` gives 90 for DEVICE). Its refresh
+is the game's Material entry refresh (`0x140f47e80`) redone for slot 5: the icon (`0x140f44fd0`, `0x140f45260(icon,
+material)`) and the menu's text (`0x140f35c40`).
 
 The labels: the game's text for these materials is text 210313, "Light Source Intensity", with the material row's
 glow (a float at +8 of its `PlayerMaterialPresetParam` row, 0.1 to 4.5, 1.0 for the default 92) glued on as `%.1f`:
