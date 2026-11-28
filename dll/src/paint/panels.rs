@@ -56,8 +56,10 @@ const COLOR_TEXT: u32 = 0x334e6;
 
 pub(crate) fn hooks() -> [Hook; 2] {
     [
+        // 0x140f3fd90: the Paint screen's panel setup, `set_up(panel state, content, screen, ...)`.
         // mov [rsp+10],rdx / mov [rsp+8],rcx
         (0x140f3fd90, [0x48, 0x89, 0x54, 0x24, 0x10, 0x48], set_up_panels_impl as *const (), &ORIG_SET_UP_PANELS),
+        // 0x140f35c40: a material's text in the pickers, `Label* material_text(info, Label* out)`.
         // mov rax,rsp / push rdi / sub rsp,..
         (0x140f35c40, [0x48, 0x8b, 0xc4, 0x57, 0x48, 0x81], material_text_impl as *const (), &ORIG_MATERIAL_TEXT),
     ]

@@ -32,8 +32,10 @@ static MATERIALS: AtomicBool = AtomicBool::new(false);
 
 pub(crate) fn hooks() -> [Hook; 2] {
     [
+        // 0x141260380: InGameStayStep's load step (SfxBnd_CommonEffects), `load(step)`.
         // mov [rsp+8],rbx / push rdi
         (0x141260380, [0x48, 0x89, 0x5c, 0x24, 0x08, 0x57], stay_load_impl as *const (), &ORIG_STAY_LOAD),
+        // 0x14129dbf0: the boot's material load step (AllMaterial), `load(step)`.
         // push rbx / sub rsp,20
         (0x14129dbf0, [0x40, 0x53, 0x48, 0x83, 0xec, 0x20], materials_step_impl as *const (), &ORIG_MATERIALS_STEP),
     ]

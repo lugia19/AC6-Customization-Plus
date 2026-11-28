@@ -100,8 +100,10 @@ static CHANNELS: [Channels; WEAPONS.len()] = [const { served_colors::unset() }; 
 
 pub(crate) fn hooks() -> [Hook; 2] {
     [
+        // 0x1410ff770: a part model's paint, `paint_model(part model, u8 paint section, section data, ...)`.
         // mov rax,rsp / mov [rax+10],dl
         (0x1410ff770, [0x48, 0x8b, 0xc4, 0x88, 0x50, 0x10], paint_model_impl as *const (), &ORIG_PAINT_MODEL),
+        // 0x14102c4c0: the Paint preview's highlight, `highlight(model view, &sections, &color slots, filter)`.
         // mov [rsp+8],rbx / push rdi
         (0x14102c4c0, [0x48, 0x89, 0x5c, 0x24, 0x08, 0x57], highlight_entry as *const (), &ORIG_HIGHLIGHT),
     ]

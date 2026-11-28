@@ -83,7 +83,11 @@ fn take_next_open() -> NextOpen {
 
 pub(crate) fn hooks() -> [Hook; 2] {
     [
+        // 0x141609040: the menu movie lookup, `lookup(scaleform system, out, menu table entry)`.
+        // push rbp / push rsi / push rdi / push r12
         (0x141609040, [0x40, 0x55, 0x56, 0x57, 0x41, 0x54], lookup_impl as *const (), &ORIG_LOOKUP),
+        // 0x1415f40b0: the game's Scaleform file opener, `file open(this, UTF-8 path, flags, mode)`.
+        // push rbp / push rsi / push rdi / push r14
         (0x1415f40b0, [0x40, 0x55, 0x56, 0x57, 0x41, 0x56], open_file_impl as *const (), &ORIG_OPEN_FILE),
     ]
 }

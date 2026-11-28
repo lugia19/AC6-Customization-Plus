@@ -65,13 +65,18 @@ static FLAME_TYPE: AtomicU32 = AtomicU32::new(0);
 
 pub(crate) fn hooks() -> [Hook; 5] {
     [
+        // 0x140829de0: a character's generator color type, `i32 color_type(chr_module)`.
         // push rbx / sub rsp,30
         (COLOR_TYPE_ADDR, [0x40, 0x53, 0x48, 0x83, 0xec, 0x30], color_type_entry as *const (), &ORIG_COLOR_TYPE),
+        // 0x1415cdd90: ThrustersSfxIdParam_PC's lookup, `i32 lookup(color_type, row)`.
         // push rbx / sub rsp,50
         (0x1415cdd90, [0x40, 0x53, 0x48, 0x83, 0xec, 0x50], thruster_lookup_impl as *const (), &ORIG_THRUSTER_LOOKUP),
+        // 0x1415ce050: GeneratorTypeSfxIdRplace_PC's lookup, `i32 lookup(color_type, row)`; same prologue.
         (0x1415ce050, [0x40, 0x53, 0x48, 0x83, 0xec, 0x50], replace_lookup_impl as *const (), &ORIG_REPLACE_LOOKUP),
+        // 0x140698380: a bullet's effect spawn, `spawn(bullet, out, sfx, position, rotation)`.
         // mov rax,rsp / push rbp / push rsi / push rdi
         (0x140698380, [0x48, 0x8b, 0xc4, 0x55, 0x56, 0x57], bullet_effect_impl as *const (), &ORIG_BULLET_EFFECT),
+        // 0x1408f0190: a shot's muzzle flash spawn, `muzzle_flash(fire_module, shot info)`.
         // mov rax,rsp / push rbp / push rdi / push r12
         (0x1408f0190, [0x48, 0x8b, 0xc4, 0x55, 0x57, 0x41], muzzle_flash_impl as *const (), &ORIG_MUZZLE_FLASH),
     ]

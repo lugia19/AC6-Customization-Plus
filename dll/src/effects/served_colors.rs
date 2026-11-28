@@ -35,6 +35,7 @@ pub(crate) fn register(blocks: Vec<Block>) {
 }
 
 pub(crate) fn hooks() -> [Hook; 1] {
+    // 0x142b56480: FXR external value read, `float* get(value block, float* out, i32 id)`.
     // mov [rsp+18],r8d / mov [rsp+10],rdx
     [(0x142b56480, [0x44, 0x89, 0x44, 0x24, 0x18, 0x48], get_ext_value_impl as *const (), &ORIG_GET_EXT_VALUE)]
 }

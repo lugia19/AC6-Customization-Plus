@@ -39,9 +39,12 @@ thread_local! {
 
 pub(crate) fn hooks() -> [Hook; 3] {
     [
+        // 0x140995870: a hit's effect dispatcher, `dispatch(dmg)`.
         // mov [rsp+8],rbx / mov [rsp+10],rsi
         (0x140995870, [0x48, 0x89, 0x5c, 0x24, 0x08, 0x48], dispatch_impl as *const (), &ORIG_DISPATCH),
+        // 0x140995780: a hit's follow-up effect dispatcher, `dispatch_follow(list, dmg)`; same prologue.
         (0x140995780, [0x48, 0x89, 0x5c, 0x24, 0x08, 0x48], dispatch_follow_impl as *const (), &ORIG_DISPATCH_FOLLOW),
+        // 0x140b9f390: the hit effect list builder, `list* build(out, material, type, size, ...)`.
         // mov [rsp+20],r9b / mov [rsp+18],r8b
         (0x140b9f390, [0x44, 0x88, 0x4c, 0x24, 0x20, 0x44], build_impl as *const (), &ORIG_BUILD),
     ]

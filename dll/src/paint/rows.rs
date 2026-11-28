@@ -413,12 +413,16 @@ unsafe extern "system" fn make_panel_impl(list: usize, out: *mut usize, kind: u3
 /// The hooks, for lib.rs's hook table.
 pub(crate) fn hooks() -> [Hook; 4] {
     [
+        // 0x140f418d0: the Paint list's row builder, `build_rows(out, screen, edit context holder, clip)`.
         // jmp (the function starts elsewhere)
         (0x140f418d0, [0xe9, 0x83, 0x90, 0x55, 0x05, 0x48], build_rows_impl as *const (), &ORIG_BUILD_ROWS),
+        // 0x140d3cb00: list description -> list widget, `make_list(description, out, ...)`.
         // push rbp / push rbx / push rsi / push rdi / push r14
         (0x140d3cb00, [0x40, 0x55, 0x53, 0x56, 0x57, 0x41], make_list_impl as *const (), &ORIG_MAKE_LIST),
+        // 0x140f43610: the Paint row kind -> panel switch, `make_panel(list, out, kind)`.
         // mov rax,rsp / mov [rax+10],rdx
         (0x140f43610, [0x48, 0x8b, 0xc4, 0x48, 0x89, 0x50], make_panel_impl as *const (), &ORIG_MAKE_PANEL),
+        // 0x14045de80: is a paint slot a normal (color row) slot, `bool is_normal_slot(u8* slot)`.
         // movzx eax,byte [rcx] / cmp al,5
         (0x14045de80, [0x0f, 0xb6, 0x01, 0x3c, 0x05, 0x74], is_normal_slot_impl as *const (), &ORIG_IS_NORMAL_SLOT),
     ]
