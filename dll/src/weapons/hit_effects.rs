@@ -1,6 +1,6 @@
-//! The player's melee hits get tinted hit effects (docs/effect-columns.md). A hit's effects come from HitEffectSfxParam
-//! by the attack and the surface, shared by every weapon of the same kind, enemies' included: so the swap goes by the
-//! attack, not the ID.
+//! The player's melee hits get tinted hit effects (docs/generator-types.md). A hit's effects come from
+//! HitEffectSfxParam by the attack and the surface, shared by every weapon of the same kind, enemies' included: so the
+//! swap goes by the attack, not the ID.
 //! - 0x140995870 `dispatch(dmg)` and 0x140995780 `dispatch_follow(list, dmg)` handle a hit's effects (on the DmgMan
 //!   update's thread or its job workers): the hit's weapon, if it's one of the player's melee weapons, is kept in a
 //!   thread-local while they run.

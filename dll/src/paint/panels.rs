@@ -19,7 +19,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::game::{self, game_fn, leak_utf16, utf16};
 use crate::paint::rows;
-use crate::paint::ui::{self, Closure, Description, Function, FunctionTable, Handle, Label, with_clip};
+use crate::paint::game_menu::{self, Closure, Description, Function, FunctionTable, Handle, Label, with_clip};
 use crate::{Hook, log, orig};
 
 pub(crate) const DEVICE_SLOT: u8 = 5;
@@ -149,7 +149,7 @@ impl Entry {
 
     /// The edit context's working paint block.
     unsafe fn paint(&self) -> usize {
-        unsafe { ui::context_paint(self.context()) }
+        unsafe { game_menu::context_paint(self.context()) }
     }
 
     unsafe fn color(&self) -> u32 {
@@ -171,7 +171,7 @@ impl Entry {
         let read: unsafe extern "system" fn(usize, *const [usize; 2], u8) -> u16 = unsafe { game_fn(0x14045a980) };
         let mut sections = [0; 2];
         unsafe {
-            sections_of(&mut sections, ui::context_category(self.context()));
+            sections_of(&mut sections, game_menu::context_category(self.context()));
             read(self.paint(), &sections, DEVICE_SLOT)
         }
     }
@@ -181,15 +181,15 @@ impl Entry {
     }
 }
 
-static COLOR_REFRESH: FunctionTable = ui::table::<Entry>(color_refresh as *const ());
-static COLOR_CONFIRM: FunctionTable = ui::table::<Entry>(color_confirm as *const ());
-static ON_COLOR: FunctionTable = ui::table::<Entry>(on_color as *const ());
-static CHOICE_REFRESH: FunctionTable = ui::table::<Entry>(choice_refresh as *const ());
-static CHOICE_CONFIRM: FunctionTable = ui::table::<Entry>(choice_confirm as *const ());
-static OPTION_CONFIRM: FunctionTable = ui::table::<Entry>(option_confirm as *const ());
-static OPTION_APPLY: FunctionTable = ui::table::<Entry>(option_apply as *const ());
-static BRIGHTNESS_REFRESH: FunctionTable = ui::table::<Entry>(brightness_refresh as *const ());
-static BRIGHTNESS_CONFIRM: FunctionTable = ui::table::<Entry>(brightness_confirm as *const ());
+static COLOR_REFRESH: FunctionTable = game_menu::table::<Entry>(color_refresh as *const ());
+static COLOR_CONFIRM: FunctionTable = game_menu::table::<Entry>(color_confirm as *const ());
+static ON_COLOR: FunctionTable = game_menu::table::<Entry>(on_color as *const ());
+static CHOICE_REFRESH: FunctionTable = game_menu::table::<Entry>(choice_refresh as *const ());
+static CHOICE_CONFIRM: FunctionTable = game_menu::table::<Entry>(choice_confirm as *const ());
+static OPTION_CONFIRM: FunctionTable = game_menu::table::<Entry>(option_confirm as *const ());
+static OPTION_APPLY: FunctionTable = game_menu::table::<Entry>(option_apply as *const ());
+static BRIGHTNESS_REFRESH: FunctionTable = game_menu::table::<Entry>(brightness_refresh as *const ());
+static BRIGHTNESS_CONFIRM: FunctionTable = game_menu::table::<Entry>(brightness_confirm as *const ());
 
 // ---- colors ----------------------------------------------------------------------------------------------------------
 
@@ -200,7 +200,7 @@ unsafe extern "system" fn color_refresh(this: *const Closure<Entry>, clip: usize
     let [r, g, b, _] = color.to_le_bytes();
     let text: Vec<u16> = format!("R:{r:>4}  G:{g:>4}  B:{b:>4}").encode_utf16().chain([0]).collect();
     unsafe {
-        ui::show_swatch(clip, color, ui::context_category(entry.context()));
+        game_menu::show_swatch(clip, color, game_menu::context_category(entry.context()));
         with_clip(clip, c"Value_0", |value| value.set_text(text.as_ptr()));
     }
 }
@@ -208,7 +208,7 @@ unsafe extern "system" fn color_refresh(this: *const Closure<Entry>, clip: usize
 /// Opens the game's color picker (0x140f37450(screen, job** out, child windows, title, color, on-color)).
 unsafe extern "system" fn color_confirm(this: *const Closure<Entry>, out: *mut usize, window: usize) -> *mut usize {
     let entry = unsafe { (*this).captures };
-    let Some(windows) = ui::child_windows(window) else { return out };
+    let Some(windows) = game_menu::child_windows(window) else { return out };
     let open: unsafe extern "system" fn(usize, *mut usize, usize, *mut Label, u32, *mut Function) -> usize = unsafe { game_fn(0x140f37450) };
     let move_job: unsafe extern "system" fn(*mut usize, *mut usize) = unsafe { game_fn(0x140c81f20) };
     let mut title = Label::new();
@@ -243,7 +243,7 @@ unsafe extern "system" fn choice_refresh(this: *const Closure<Entry>, clip: usiz
 /// Opens the list of options, the current one selected (as the pattern's Size does, 0x140f36ef0).
 unsafe extern "system" fn choice_confirm(this: *const Closure<Entry>, out: *mut usize, window: usize) -> *mut usize {
     let entry = unsafe { (*this).captures };
-    let Some(windows) = ui::child_windows(window) else { return out };
+    let Some(windows) = game_menu::child_windows(window) else { return out };
     let (title, labels) = entry.choices();
     let restore_job: unsafe extern "system" fn(usize, *mut usize) = unsafe { game_fn(0x140f3c2b0) };
     let list_job: unsafe extern "system" fn(usize, *mut usize, usize) = unsafe { game_fn(0x140f382e0) };
@@ -276,7 +276,7 @@ unsafe extern "system" fn choice_confirm(this: *const Closure<Entry>, out: *mut 
         });
         on_failure(&mut list, &mut list_with_failure, &mut restore);
         sub_window(entry.screen, out, &mut list_with_failure);
-        ui::release(list);
+        game_menu::release(list);
     }
     out
 }
@@ -285,7 +285,7 @@ unsafe extern "system" fn choice_confirm(this: *const Closure<Entry>, out: *mut 
 unsafe extern "system" fn option_confirm(this: *const Closure<Entry>, out: *mut usize) -> *mut usize {
     let entry = unsafe { (*this).captures };
     let mut apply = Function::new();
-    unsafe { ui::function_job(out, apply.set(entry.closure(&OPTION_APPLY))) };
+    unsafe { game_menu::function_job(out, apply.set(entry.closure(&OPTION_APPLY))) };
     out
 }
 
@@ -324,7 +324,7 @@ unsafe extern "system" fn brightness_refresh(this: *const Closure<Entry>, clip: 
             show_icon(&mut icon, material);
             let at = &mut icon as *mut Icon as usize;
             destroy_icon_image(at + 0x60);
-            ui::destroy_handle(at);
+            game_menu::destroy_handle(at);
         });
     }
 }
@@ -355,7 +355,7 @@ unsafe extern "system" fn material_text_impl(info: *const u8, out: *mut Label) -
 /// material entry does.
 unsafe extern "system" fn brightness_confirm(this: *const Closure<Entry>, out: *mut usize, window: usize) -> *mut usize {
     let entry = unsafe { (*this).captures };
-    let Some(windows) = ui::child_windows(window) else { return out };
+    let Some(windows) = game_menu::child_windows(window) else { return out };
     let open: unsafe extern "system" fn(usize, *mut usize, usize, u8) = unsafe { game_fn(0x140f38320) };
     unsafe { open(entry.screen, out, windows, DEVICE_SLOT) };
     out
@@ -379,8 +379,8 @@ pub(crate) unsafe fn build(list: usize, row: Option<usize>) -> usize {
         description.write(0xa8, owner_fn(1)(owner));
         let add = |description: &mut Description, label: *mut Label, confirm: &'static FunctionTable, refresh: &'static FunctionTable, value| {
             let mut function = Function::new();
-            let item = ui::add_item(description.address(), label, function.set(Entry { value, ..entry }.closure(confirm)));
-            ui::set_function(item + ui::ITEM_REFRESH_OFFSET, Entry { value, ..entry }.closure(refresh));
+            let item = game_menu::add_item(description.address(), label, function.set(Entry { value, ..entry }.closure(confirm)));
+            game_menu::set_function(item + game_menu::ITEM_REFRESH_OFFSET, Entry { value, ..entry }.closure(refresh));
         };
         let mut labels = [Label::new(), Label::new(), Label::new()];
         // The panel clip's handle; the constructor gets a copy of it (and keeps that).

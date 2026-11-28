@@ -14,7 +14,7 @@ panel's header, a text field copied from the rows' label field (228) with its ow
 The rows panel: the game looks its panels up by name in the content sprite (269) and fills a panel's Item_<n>_0 clips
 with a panel's entries, in order. The Color / Material panel (192) has a color item, a material item and the Paint
 Pattern item (fixed text "Apply"). The extra rows' panel is a copy of it with color, color, material and color items,
-under its own name (dll/src/paint/panel.rs builds the panel on it).
+under its own name (dll/src/paint/panels.rs builds the panel on it).
 """
 import struct
 import sys
@@ -33,7 +33,7 @@ FIRST_NEW_ROW = 9  # Item_<n>_0
 CONTENT_SPRITE = 269
 STOCK_PANEL_SPRITE = 192
 # The Color / Material panel's items: Item_0_0 color, Item_1_0 material, Item_2_0 Paint Pattern. The game fills a
-# panel's items with its entries in order, so the extra rows get two panels (dll/src/paint/panel.rs picks one):
+# panel's items with its entries in order, so the extra rows get two panels (dll/src/paint/panels.rs picks one):
 # color, color, material for rows with a choice; color, color, color for rows without (WEAPON VFX).
 PANEL_COLOR_ITEM = 191
 PANEL_MATERIAL_ITEM = 185
@@ -78,7 +78,7 @@ TALL_HOST_SLOTS = 11
 # The stock host's box grows down from mid-screen; ours is placed this much higher so 11 rows end where 8 would.
 TALL_HOST_Y = -3000
 TALL_HOST_ID, TALL_BASE_ID, TALL_OUTLINE_ID = 403, 404, 405
-TALL_HOST_NAME = "Text_ItemList_Tall"  # dll/src/paint/panel.rs opens its option lists there
+TALL_HOST_NAME = "Text_ItemList_Tall"  # dll/src/paint/panels.rs opens its option lists there
 TALL_HOST_DEPTH = 2100  # free at the root
 TALL_ITEM_DEPTHS = range(2, 2 + TALL_HOST_SLOTS - 3)  # free in the host sprite (Base 1, stock items 10-22)
 
@@ -284,7 +284,7 @@ def add_rows_panel(d, panel_id, name, depth, items):
     # The content sprite places its panels in frame 1 and fades them over the next frames (a color transform per
     # panel per frame): ours gets the Color / Material panel's tags again, at its own depth. Placed visible like the
     # others: the timeline replays (e.g. coming back from the color picker), and a placement that says "invisible"
-    # would hide the panel again each time. dll/src/paint/panel.rs hides it at screen setup, as the game does its own.
+    # would hide the panel again each time. dll/src/paint/panels.rs hides it at screen setup, as the game does its own.
     added = 0
     for tag_type, header, pos, raw in reversed(content_tags):  # back to front: earlier offsets stay valid
         if tag_type != PLACE_OBJECT2 or struct.unpack_from("<H", raw, header + 1)[0] != STOCK_PANEL_DEPTH:

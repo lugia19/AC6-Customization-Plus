@@ -1,9 +1,9 @@
 //! WEAPON VFX: the player's melee weapons in colors of their own, saved with the AC.
 //! The weapons are tools/weapons.py's WEAPONS; what they play and their materials' parameters come from the game's data
 //! (the build writes weapon_table.rs).
-//! - Effects: each weapon effect has a replace row whose custom columns (the player's only: columns.rs's color type
-//!   hook) play a copy tinted by external values: a weapon's color on a block from EXT_BASE + EXT_BLOCK * its model
-//!   (ext_values.rs). Its hit effects: hits.rs.
+//! - Effects: each weapon effect has a replace row whose custom columns (the player's only: generator_type.rs's color
+//!   type hook) play a copy tinted by external values: a weapon's color on a block from EXT_BASE + EXT_BLOCK * its
+//!   model (served_colors.rs). Its hit effects: hit_effects.rs.
 //! - Colored materials of the part (blades, emissives): entries in the player's weapon models' material param
 //!   modifiers, under names whose keys the build gave the params in their shaders (docs/material-overrides.md), added
 //!   when the game paints a model (hook 0x1410ff770).
@@ -17,9 +17,9 @@
 use std::collections::BTreeMap;
 use std::sync::atomic::AtomicUsize;
 
-pub(crate) mod hits;
+pub(crate) mod hit_effects;
 
-use crate::effects::ext_values::{self, Block, Channels};
+use crate::effects::served_colors::{self, Block, Channels};
 use crate::game::{self, CHR_MODEL_OFFSET, SLOT_LEFT_ARM, SLOT_LEFT_BACK, game_fn, utf16};
 use crate::paint::rows::{self, ROW_WEAPONS};
 use crate::{Hook, log, orig};
@@ -34,7 +34,7 @@ struct Weapon {
     variation: i32,
     /// Its materials' color params, as its model's entries for them.
     colors: &'static [Color],
-    /// The hit effects it makes, which have copies (hits.rs).
+    /// The hit effects it makes, which have copies (hit_effects.rs).
     hits: &'static [i32],
 }
 
@@ -67,7 +67,7 @@ const EXPANSION_EXT_FIRST: i32 = 900021;
 const EXPANSION_DEFAULT: u32 = 0xFFFFFF;
 static UNIT_SECTIONS: [u8; 2] = [SLOTS[0].section, SLOTS[1].section];
 static EXPANSION_LABEL: [u16; 16] = utf16(b"Expansion color\0");
-static EXPANSION_CHANNELS: Channels = ext_values::unset();
+static EXPANSION_CHANNELS: Channels = served_colors::unset();
 
 // The AC model object: a model list per parts slot, {+8 up to 16 part models, +0x88 i32 count}. A part model: +0x10 its
 // model item, whose +0x50 is its material param modifier component, +8 the GXMaterialParamModifier.
@@ -96,7 +96,7 @@ type SetEntryFn = unsafe extern "system" fn(usize, i32, *const u16, *const f32, 
 type PaintModelFn = unsafe extern "system" fn(usize, usize, usize, usize) -> usize;
 
 static ORIG_PAINT_MODEL: AtomicUsize = AtomicUsize::new(0);
-static CHANNELS: [Channels; WEAPONS.len()] = [const { ext_values::unset() }; WEAPONS.len()];
+static CHANNELS: [Channels; WEAPONS.len()] = [const { served_colors::unset() }; WEAPONS.len()];
 
 pub(crate) fn hooks() -> [Hook; 2] {
     [
@@ -134,7 +134,7 @@ unsafe extern "system" fn highlight_impl(view: usize, sections: *const [*const u
                                          filter: i32) {
     let highlight = unsafe { orig::<HighlightFn>(&ORIG_HIGHLIGHT) };
     let caller = HIGHLIGHT_CALLER.load(std::sync::atomic::Ordering::Relaxed);
-    let cursor = if caller == PAINT_HIGHLIGHT_RETURN { crate::paint::panel::cursor() } else { None };
+    let cursor = if caller == PAINT_HIGHLIGHT_RETURN { crate::paint::panels::cursor() } else { None };
     let units = match cursor {
         Some((kind, entry)) if rows::row_of_kind(kind) == Some(ROW_WEAPONS) => match entry {
             Some(which) => UNIT_SECTIONS.get(which..which + 1),
@@ -197,7 +197,7 @@ fn paint(color: &Color, picked: Option<u32>) -> [f32; 5] {
         let brightest = stock.iter().copied().fold(0.0, f32::max);
         let palest = stock.iter().copied().fold(f32::INFINITY, f32::min);
         let saturation = if brightest > 0.0 { 1.0 - palest / brightest } else { 1.0 };
-        ext_values::channels(rgb).map(|c| (1.0 - saturation + saturation * c) * brightest)
+        served_colors::channels(rgb).map(|c| (1.0 - saturation + saturation * c) * brightest)
     });
     [r, g, b, color.rgba[3], color.intensity]
 }
@@ -282,7 +282,7 @@ impl Weapons {
         let expansion = rows::picked_at(expansion_offset()).unwrap_or(EXPANSION_DEFAULT);
         if self.expansion != Some(expansion) {
             self.expansion = Some(expansion);
-            ext_values::set_channels(&EXPANSION_CHANNELS, expansion);
+            served_colors::set_channels(&EXPANSION_CHANNELS, expansion);
             log(&format!("weapons: expansions #{expansion:06X}"));
         }
         let now = current_colors();
@@ -292,7 +292,7 @@ impl Weapons {
         let listed: Vec<String> = now.iter().map(|(model, color)| format!("{model} #{color:06X}")).collect();
         log(&format!("weapons: colors {}", listed.join(", ")));
         for (weapon, channels) in WEAPONS.iter().zip(&CHANNELS) {
-            ext_values::set_channels(channels, now.get(&weapon.model).copied().unwrap_or(weapon.default));
+            served_colors::set_channels(channels, now.get(&weapon.model).copied().unwrap_or(weapon.default));
         }
         self.colors = Some(now);
     }

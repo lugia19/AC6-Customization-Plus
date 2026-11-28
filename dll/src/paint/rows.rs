@@ -1,5 +1,5 @@
 //! The extra rows in the Paint screen's per-part list, after WEATHERING. A row is one value set for the whole AC, never
-//! per part: a color, and optionally a choice from a list and more colors, which its panel (panel.rs) offers. How
+//! per part: a color, and optionally a choice from a list and more colors, which its panel (panels.rs) offers. How
 //! the Paint screen builds its list and panels, and what each hook is for: docs/paint-ui.md; storage: docs/storage.md.
 //! The rows' clips are in the Paint movie (tools/build_gfx.py; its row count matches ROW_COUNT).
 //!
@@ -10,15 +10,15 @@
 //! Hooks:
 //! - 0x140f418d0 row builder: keeps the edit context it is given while it runs, for the hand-off below.
 //! - 0x140d3cb00 list -> list widget: the row builder's call gets our rows appended first.
-//! - 0x140f43610 row kind -> panel: our rows and DEVICE get the panel panel.rs builds.
+//! - 0x140f43610 row kind -> panel: our rows and DEVICE get the panel panels.rs builds.
 //! - 0x14045de80 is-normal-slot: DEVICE is (so its stock row leads to a panel).
 
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use crate::paint::panel::{self, DEVICE_SLOT};
+use crate::paint::panels::{self, DEVICE_SLOT};
 use crate::game::{self, leak_utf16};
-use crate::paint::ui::{self, Closure, Function, FunctionTable, Label};
+use crate::paint::game_menu::{self, Closure, Function, FunctionTable, Label};
 use crate::{Hook, log, orig};
 
 // The rows, top to bottom.
@@ -148,7 +148,7 @@ pub(crate) fn claim(
     choices: Option<(&str, &[&str], u32)>,
 ) {
     assert!(extra_colors.len() < MAX_COLORS);
-    // Their panel's items (panel.rs): color, color, choice; or up to three colors.
+    // Their panel's items (panels.rs): color, color, choice; or up to three colors.
     assert!(choices.is_none() || extra_colors.len() == 1);
     let choices = choices.map(|(title, labels, default)| {
         assert!(!labels.is_empty() && labels.len() <= CHOICE_MASK as usize && (default as usize) < labels.len());
@@ -249,7 +249,7 @@ pub(crate) fn choice(row: usize) -> Option<u32> {
     Some(shown_choice(choices, game::paint_value(choice_offset(row))?))
 }
 
-// ---- for the panel (panel.rs): in a paint block, the edit context's working one -------------------------------------
+// ---- for the panel (panels.rs): in a paint block, the edit context's working one ------------------------------------
 
 /// A row's color (`which`: 0 the row's, 1 and 2 its extra ones) as stored (RGBA bytes, alpha 0xFF).
 pub(crate) unsafe fn stored_color(paint: usize, row: usize, which: usize) -> u32 {
@@ -311,24 +311,24 @@ struct Swatch {
     row: usize,
 }
 
-impl ui::HoldsReference for Swatch {
+impl game_menu::HoldsReference for Swatch {
     fn referenced(&self) -> usize {
         self.context
     }
 }
 
-static ITEM_REFRESH: FunctionTable = ui::table_holding::<Swatch>(item_refresh as *const ());
-static ITEM_CONFIRM: FunctionTable = ui::table::<()>(item_confirm as *const ());
+static ITEM_REFRESH: FunctionTable = game_menu::table_holding::<Swatch>(item_refresh as *const ());
+static ITEM_CONFIRM: FunctionTable = game_menu::table::<()>(item_confirm as *const ());
 // The game's own job body for it: {table, Paint screen} -> confirm sound, the current panel's cursor, the panel pushed
 // on the screen's child windows (0x140f43d90, closure table 0x143986878).
-static ENTER_PANEL: FunctionTable = ui::table::<usize>(0x140f43d90 as *const ());
+static ENTER_PANEL: FunctionTable = game_menu::table::<usize>(0x140f43d90 as *const ());
 
 /// The swatch, from the working paint block (so it follows the picker).
 unsafe extern "system" fn item_refresh(this: *const Closure<Swatch>, clip: usize) {
     let swatch = unsafe { (*this).captures };
     unsafe {
-        let color = stored_color(ui::context_paint(swatch.context), swatch.row, 0);
-        ui::show_swatch(clip, color, ui::context_category(swatch.context));
+        let color = stored_color(game_menu::context_paint(swatch.context), swatch.row, 0);
+        game_menu::show_swatch(clip, color, game_menu::context_category(swatch.context));
     }
 }
 
@@ -336,15 +336,15 @@ unsafe extern "system" fn item_refresh(this: *const Closure<Swatch>, clip: usize
 /// passes on the window it's called with, the Paint screen (0x140f43e30 -> ... -> 0x140f43500(window)).
 unsafe extern "system" fn item_confirm(_this: *const Closure<()>, out: *mut usize, window: usize) -> *mut usize {
     let mut enter = Function::new();
-    unsafe { ui::function_job(out, enter.set(Closure { table: &ENTER_PANEL, captures: window })) };
+    unsafe { game_menu::function_job(out, enter.set(Closure { table: &ENTER_PANEL, captures: window })) };
     out
 }
 
 /// Appends the claimed rows to the Paint list's description, after WEATHERING.
 unsafe fn append_rows(description: usize, context: usize) {
-    let (start, end) = unsafe { ui::items(description) };
-    let count = (end - start) / ui::ITEM_SIZE;
-    if count != STOCK_ROW_COUNT || unsafe { *((end - ui::ITEM_SIZE + ui::ITEM_KIND_OFFSET) as *const i32) } != WEATHERING_KIND {
+    let (start, end) = unsafe { game_menu::items(description) };
+    let count = (end - start) / game_menu::ITEM_SIZE;
+    if count != STOCK_ROW_COUNT || unsafe { *((end - game_menu::ITEM_SIZE + game_menu::ITEM_KIND_OFFSET) as *const i32) } != WEATHERING_KIND {
         log(&format!("a list of {count} rows inside the row builder isn't the Paint list as built: no rows added"));
         return;
     }
@@ -352,14 +352,14 @@ unsafe fn append_rows(description: usize, context: usize) {
         let mut label = Label::new();
         let mut confirm = Function::new();
         unsafe {
-            let item = ui::add_item(description, label.set(settings.label), confirm.set(Closure { table: &ITEM_CONFIRM, captures: () }));
-            *((item + ui::ITEM_KIND_OFFSET) as *mut u32) = FIRST_KIND + row as u32;
+            let item = game_menu::add_item(description, label.set(settings.label), confirm.set(Closure { table: &ITEM_CONFIRM, captures: () }));
+            *((item + game_menu::ITEM_KIND_OFFSET) as *mut u32) = FIRST_KIND + row as u32;
             // The refresh's own reference on the context, released when the item's function is destroyed.
-            ui::add_reference(context);
-            ui::set_function(item + ui::ITEM_REFRESH_OFFSET, Closure { table: &ITEM_REFRESH, captures: Swatch { context, row } });
+            game_menu::add_reference(context);
+            game_menu::set_function(item + game_menu::ITEM_REFRESH_OFFSET, Closure { table: &ITEM_REFRESH, captures: Swatch { context, row } });
             // As the builder does to the rows that open a panel (0x140f41f20): without it the list doesn't grey out
             // around the row while its panel has the focus.
-            *((item + ui::ITEM_FLAGS_OFFSET) as *mut u8) |= ITEM_FLAG_PANEL;
+            *((item + game_menu::ITEM_FLAGS_OFFSET) as *mut u8) |= ITEM_FLAG_PANEL;
         }
     }
 }
@@ -401,10 +401,10 @@ unsafe extern "system" fn make_panel_impl(list: usize, out: *mut usize, kind: u3
         return unsafe { orig::<MakePanelFn>(&ORIG_MAKE_PANEL)(list, out, kind) };
     }
     unsafe {
-        let panel = panel::build(list, row);
+        let panel = panels::build(list, row);
         *out = panel;
         if panel != 0 {
-            ui::add_reference(panel);
+            game_menu::add_reference(panel);
         }
     }
     out

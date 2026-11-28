@@ -77,7 +77,7 @@ A DLL and a package of game files built from your install. In short:
   with panels made from the game's own menu pieces. DEVICE's brightness reuses the game's own material menu.
 - **Storage** ([storage.md](docs/storage.md)): the rows keep their values in parts of the AC's paint data the game
   never uses.
-- **Effect columns** ([effect-columns.md](docs/effect-columns.md)): the game picks thruster, expansion and melee
+- **Generator types** ([generator-types.md](docs/generator-types.md)): the game picks thruster, expansion and melee
   weapon effects from tables by the generator's color type; the DLL answers with columns of their own for your AC only.
 - **Tinted copies** ([tinted-copies.md](docs/tinted-copies.md)): those columns play copies of the effects, colored by
   values the DLL serves.

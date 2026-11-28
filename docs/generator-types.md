@@ -1,6 +1,6 @@
-# Effect columns
+# Generator types
 
-How the player's AC, and only it, plays other effects than the game's (`dll/src/effects/columns.rs`, `build.py`).
+How the player's AC, and only it, plays other effects than the game's (`dll/src/effects/generator_type.rs`, `build.py`).
 What those effects are: [tinted-copies.md](tinted-copies.md).
 
 ## The game's tables
@@ -38,7 +38,7 @@ No stock weapon effect has a row, so they all play as is.
 
 Types 10-13, one per flame type: 10 combustion, 11 current, 12 Coral, 13 ALLMIND. Past the tables' columns 0-7, so a
 mod's own types never meet ours, and not in the regulation, which stays stock (other mods ship their own): the build
-writes their columns to `dll/src/effects/effect_table.rs`, and hooks on both lookups answer types 10-13 from it,
+writes their columns to `dll/src/effects/generator_type_table.rs`, and hooks on both lookups answer types 10-13 from it,
 leaving the rest to the game. A row the file doesn't have (another mod's new
 booster or expansion row) gets what the custom type's stock type gives (ALLMIND: current's), so it plays as in that
 mod, without our colors.
@@ -104,8 +104,8 @@ included. All of them are picked by one function, `0x140b9f390(out, material, ty
 concept2, mod100)` (an FD4 vector of `{i32 id; u8 follow}`), called only under the hit dispatchers `0x140995870(dmg)` /
 `0x140995780(list, dmg)` (on the damage manager's thread or its job workers) for weapon hits.
 
-`dll/src/weapons/hits.rs` hooks the three: a dispatcher keeps the hit's weapon in a thread-local when the player made
-it, and the list builder then swaps each effect that weapon has a copy of for the copy's bundle (stock + model ×
+`dll/src/weapons/hit_effects.rs` hooks the three: a dispatcher keeps the hit's weapon in a thread-local when the player
+made it, and the list builder then swaps each effect that weapon has a copy of for the copy's bundle (stock + model ×
 100,000 + 60,000; the pair at + 0 / + 30,000).
 
 - **The player:** `0x140b3c790(attacker)` (dmg + 0x1e8) gives the character behind a character or bullet, through

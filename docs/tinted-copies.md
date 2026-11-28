@@ -1,8 +1,8 @@
 # Tinted copies
 
-How the effects the player's columns play ([effect-columns.md](effect-columns.md)) take the player's colors:
+How the effects the player's columns play ([generator-types.md](generator-types.md)) take the player's colors:
 copies of the stock effects built by `fxr/build_fxrs.mjs`, colored by FXR external values the DLL serves
-(`dll/src/effects/ext_values.rs`), the way [AC6-FXR-DLL-POC](https://github.com/lugia19/AC6-FXR-DLL-POC) does.
+(`dll/src/effects/served_colors.rs`), the way [AC6-FXR-DLL-POC](https://github.com/lugia19/AC6-FXR-DLL-POC) does.
 
 ## The copies
 

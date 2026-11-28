@@ -1,6 +1,6 @@
 # Extra archives
 
-How the mod adds effects and materials without replacing the game's archives (`dll/src/effects/archives.rs`,
+How the mod adds effects and materials without replacing the game's archives (`dll/src/effects/extra_archives.rs`,
 `build.py`).
 Every file the mod adds to them (its effect copies, their resource lists, the neutral models and materials of
 [model-copies.md](model-copies.md)) is new: none replaces a stock file. So instead of shipping whole copies of

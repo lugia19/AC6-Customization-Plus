@@ -42,11 +42,11 @@ WEAPONS = [
 assert len(WEAPONS) <= 20, "the weapons' colors are saved in twenty color fields"
 
 # A weapon's color is served on nine external values from EXT_BASE + EXT_BLOCK * its model
-# (dll/src/effects/ext_values.rs).
+# (dll/src/effects/served_colors.rs).
 EXT_BASE = 900000
 EXT_BLOCK = 10
 # Hit effects get a copy per weapon: the pair at stock + model * HIT_MODEL_STRIDE + HIT_OFFSETS, their bundle at
-# + HIT_BUNDLE_OFFSET (dll/src/weapons/hits.rs swaps it in).
+# + HIT_BUNDLE_OFFSET (dll/src/weapons/hit_effects.rs swaps it in).
 HIT_MODEL_STRIDE = 100000
 HIT_OFFSETS = (0, 30000)
 HIT_BUNDLE_OFFSET = 60000
