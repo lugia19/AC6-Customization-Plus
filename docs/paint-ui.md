@@ -1,7 +1,8 @@
 # Paint UI
 
 How the extra rows, their panels and the preview highlight are added to the Paint screen, and how DEVICE gets its
-brightness back (`dll/src/paint/rows.rs`, `paint/panels.rs`, `paint/game_menu.rs`, the highlight in `weapons/mod.rs`;
+brightness back (`dll/src/paint/`: `rows.rs`, `list.rs`, `panels.rs`, `device.rs`, `game_menu.rs`; the highlight in
+`weapons/highlight.rs`;
 the movie: `tools/build_gfx.py`). Where the rows keep their values: [storage.md](storage.md).
 
 ## The game's Paint list
@@ -125,19 +126,19 @@ The AC preview flashes the parts the cursor's row edits.
 - **The draw** (`0x1413b1c30`) paints the model from the paint data, then asks the highlight object for an overlay
   (`0x1413aca90`: per slot the menu's orange at a pulsing alpha if highlighted, else nothing) and applies it to the
   listed sections' models. The overlay is local to the draw: the paint data is never touched.
-- **WEAPON VFX** (`weapons/mod.rs`): our kinds get no slots, so nothing would flash. A hook on `0x14102c4c0` (an entry
-  stub keeps the return address) acts only on the `0x140f4e86e` call: on WEAPON VFX it passes the weapons' units
-  instead, all six slots, from static arrays: on the row both (sections 8 L-arm unit, 13 L-back unit), in the panel
-  the hovered entry's. Where the cursor is comes from the panel state the setup hook keeps (`panel::cursor`): the
-  current row's kind `+0x13c`, the current panel `+0x140`, open if on the window stack (`0x140c6be60([state] + 0x10,
-  panel)`), its current entry at panel `+0x4f0 + 0xd4`.
+- **WEAPON VFX** (`weapons/highlight.rs`): our kinds get no slots, so nothing would flash. A hook on `0x14102c4c0` (an
+  entry stub keeps the return address) acts only on the `0x140f4e86e` call: on WEAPON VFX it passes the weapons' units
+  instead, all six slots, from static arrays: on the row both (sections 8 L-arm unit, 13 L-back unit), in the panel the
+  hovered entry's. Where the cursor is comes from the panel state the setup hook keeps (`panel::cursor`): the current
+  row's kind `+0x13c`, the current panel `+0x140`, open if on the window stack (`0x140c6be60([state] + 0x10, panel)`),
+  its current entry at panel `+0x4f0 + 0xd4`.
 
 ## DEVICE's brightness
 
 The game has it, but hides it: DEVICE's material (90-99, ten light intensity materials) sets how bright the AC's lights
 are, and the stock DEVICE row is built color-only, with no way into the material menu. Two of the row hooks bring it
 back: is-normal-slot answers true for DEVICE, so its row is built like MAIN..OTHER, and the panel switch gets a panel
-from `paint/panels.rs` for slot 5: the game's own Color entry (`0x140f3b1c0(screen, desc, 5, label)`) and a Brightness
+from `paint/device.rs` for slot 5: the game's own Color entry (`0x140f3b1c0(screen, desc, 5, label)`) and a Brightness
 entry doing what the game's Material entry would for slot 5. Its confirm opens the stock material picker,
 `0x140f38320(screen, out, a3 + 0x10, 5)`, which lists materials 90-99 (`0x14045da60` gives 90 for DEVICE). Its refresh
 is the game's Material entry refresh (`0x140f47e80`) redone for slot 5: the icon (`0x140f44fd0`, `0x140f45260(icon,

@@ -180,7 +180,8 @@ unsafe fn keep_as_base(file: usize) {
 /// A new memory file with these bytes (the game's own function, 0x14153cbc0(name, bytes, size): it copies them),
 /// under the base file's name.
 unsafe fn memory_file(bytes: &[u8]) -> usize {
-    let make: unsafe extern "system" fn(usize, *const u8, usize) -> usize = unsafe { std::mem::transmute(0x14153cbc0usize) };
+    type MemoryFileFn = unsafe extern "system" fn(usize, *const u8, usize) -> usize;
+    let make: MemoryFileFn = unsafe { std::mem::transmute(0x14153cbc0usize) };
     let name = BASE_FILE.load(Ordering::Relaxed) + FILE_NAME_OFFSET;
     unsafe { make(name, bytes.as_ptr(), bytes.len()) }
 }
